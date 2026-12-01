@@ -4,5 +4,5 @@ method: GET
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0gkg}}"
+    token: "{{json_web_token_16bz}}"
 order: 5000

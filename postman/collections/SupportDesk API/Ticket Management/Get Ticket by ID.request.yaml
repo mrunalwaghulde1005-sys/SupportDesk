@@ -1,8 +1,36 @@
 $kind: http-request
-url: http://localhost:3000/tickets/68
+url: http://localhost:3000/tickets/83
 method: GET
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0no0}}"
+    token: "{{json_web_token_0lrn}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Deleted ticket returns 404\", function () {\r
+
+      \    pm.response.to.have.status(404);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Ticket not found error\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body.error.code).to.eql(\"NOT_FOUND\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Standard response envelope\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");\r
+
+      });"
+    language: text/javascript
 order: 5000

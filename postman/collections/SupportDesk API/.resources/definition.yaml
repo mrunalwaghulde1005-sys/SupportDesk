@@ -4,21 +4,26 @@ variables:
   - key: ticket_id
     value: ""
     disabled: false
+    secret: false
   - key: json_web_token_0qi6
     secret: true
     disabled: false
   - key: baseUrl
     value: ""
     disabled: false
+    secret: false
   - key: createdById
     value: ""
     disabled: false
+    secret: false
   - key: ticketId
     value: ""
     disabled: false
+    secret: false
   - key: apiKey
     value: ""
     disabled: false
+    secret: false
   - key: json_web_token_0tf4
     secret: true
     disabled: false
@@ -106,3 +111,177 @@ variables:
   - key: json_web_token_08f6
     secret: true
     disabled: false
+  - key: json_web_token_0akq
+    secret: true
+    disabled: false
+  - key: json_web_token_0h0r
+    secret: true
+    disabled: false
+  - key: json_web_token_1140
+    secret: true
+    disabled: false
+  - key: json_web_token_0fac
+    secret: true
+    disabled: false
+  - key: json_web_token_0mrn
+    secret: true
+    disabled: false
+  - key: json_web_token_16bz
+    secret: true
+    disabled: false
+  - key: json_web_token_0emj
+    secret: true
+    disabled: false
+  - key: json_web_token_0wm9
+    secret: true
+    disabled: false
+  - key: json_web_token_11ym
+    secret: true
+    disabled: false
+  - key: json_web_token_0mgu
+    secret: true
+    disabled: false
+  - key: json_web_token_0l14
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 08b1fba7-543a-439f-94f9-0e90e43cb459
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_097j
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 96518f62-f58f-40cb-9ca8-b6a72f3bf893
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0yss
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 8d29c02e-d3bc-4d40-9280-25c272ec183b
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0wig
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 54dc80bf-8d16-4930-bbb2-1785aff8913a
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_19lj
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: ac30d9d3-2036-45fa-8932-481281df7c78
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0ce8
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 89668661-ae43-4d7b-a19a-2d2d6e7920e0
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0sfg
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 4f350bd2-50b4-42f1-822a-5aee6e2a0ac1
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_04c6
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: b8a266d2-3ff1-474d-910a-6033e5ac538e
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0hui
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 7819856c-4836-4039-a5f4-22ee4d0b34ce
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0pfh
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 0a4c5b88-f5cc-46f2-b571-90e7ed28adfd
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0t1o
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: e5ad649c-b105-4dbe-a797-de8150b68ddc
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_17zx
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 6d711785-a518-405a-a9a3-0fbec01786a9
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0p8s
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 0a074f0e-c0fe-4fea-acad-c553f55cb3b2
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0uz1
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 4a079235-a0f0-4568-bf52-b8115b69e2e0
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_0lrn
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: 22431a9c-f568-48d4-a36b-d098cb3425c0
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_1egd
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: a769c002-b07d-478b-b74a-423fbc0056d9
+        vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609

@@ -13,5 +13,5 @@ body:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0rml}}"
+    token: "{{json_web_token_0wm9}}"
 order: 3000

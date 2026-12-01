@@ -1,0 +1,38 @@
+$kind: http-request
+url: http://localhost:3000/tickets/83
+method: DELETE
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1egd}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Delete ticket returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Standard response envelope\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Delete response has no error\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body.error).to.be.null;\r
+
+      });"
+    language: text/javascript
+order: 10000

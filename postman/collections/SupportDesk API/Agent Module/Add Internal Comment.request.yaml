@@ -5,7 +5,8 @@ body:
   type: json
   content: "{\r
 
-    \  \"body\": \"Internal note: Need to investigate the login issue further.\",\r
+    \  \"body\": \"Internal note: Need to investigate the login issue
+    further.\",\r
 
     \  \"visibility\": \"INTERNAL\"\r
 

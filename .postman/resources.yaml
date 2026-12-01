@@ -3,9 +3,20 @@ workspace:
 
 localResources:
   collections: []
+  specs:
+    - ../postman/specs/SupportDesk API/SupportDesk API.json
 
 # Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
 
 cloudResources:
   collections:
     ../postman/collections/SupportDesk API: 59103047-2c824fb2-c4a3-4590-b515-f3b2aa5346b4
+    ../postman/collections/SupportDesk API Copy: 59103047-95652876-da1f-44a5-a6ca-d65ce2a5c414
+  environments: {}
+  specs:
+    ../postman/specs/SupportDesk API/SupportDesk API.json: 33a5e2ac-1b1b-41c7-aa13-064c8a65393d
+  globals:
+    ../postman/globals/workspace.globals.yaml: 2afb67e7-8b68-4dda-8c80-9e51502d8421
+resourceNameMappings:
+  specs:
+    - ../postman/specs/SupportDesk API/SupportDesk API.json: SupportDesk API

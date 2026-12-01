@@ -12,4 +12,38 @@ body:
     }
 auth:
   type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Login successful\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const response = pm.response.json();\r
+
+      \r
+
+      // Token location will be confirmed from your actual response.\r
+
+      const token = response.data?.token ?? response.token;\r
+
+      \r
+
+      pm.test(\"JWT token received\", function () {\r
+
+      \    pm.expect(token).to.be.a(\"string\").and.not.empty;\r
+
+      });\r
+
+      \r
+
+      if (token) {\r
+
+      \    pm.environment.set(\"customerToken\", token);\r
+
+      }"
+    language: text/javascript
 order: 3577

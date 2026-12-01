@@ -1,8 +1,36 @@
 $kind: http-request
-url: http://localhost:3000/tickets/68/close
+url: http://localhost:3000/tickets/83/close
 method: PATCH
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_1ec0}}"
+    token: "{{json_web_token_0lrn}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Customer cannot close ticket\", function () {\r
+
+      \    pm.response.to.have.status(403);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Forbidden error returned\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body.error.code).to.eql(\"FORBIDDEN\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Standard response envelope\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");\r
+
+      });"
+    language: text/javascript
 order: 8000
