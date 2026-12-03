@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:3000/tickets/68
+url: http://localhost:3000/tickets/83
 method: PATCH
 body:
   type: json
@@ -11,5 +11,35 @@ body:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0no0}}"
+    token: "{{json_web_token_0lrn}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"PATCH returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Standard response envelope\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Ticket ID is correct\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(String(body.data.id))\r
+
+      \        .to.eql(String(pm.collectionVariables.get(\"ticket_id\")));\r
+
+      });"
+    language: text/javascript
 order: 7000

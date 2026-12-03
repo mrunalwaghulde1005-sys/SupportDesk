@@ -5,11 +5,41 @@ body:
   type: json
   content: "{\r
 
-    \  \"email\": \"Ram@gmail.com\",\r
+    \  \"email\": \"agent1@demo.local\",\r
 
-    \  \"password\": \"ram@12345678\"\r
+    \  \"password\": \"Agent1@12345678\"\r
 
     }"
 auth:
   type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Agent login successful\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const response = pm.response.json();\r
+
+      const token = response.data?.token ?? response.token;\r
+
+      \r
+
+      pm.test(\"Agent JWT token received\", function () {\r
+
+      \    pm.expect(token).to.be.a(\"string\").and.not.empty;\r
+
+      });\r
+
+      \r
+
+      if (token) {\r
+
+      \    pm.environment.set(\"agentToken\", token);\r
+
+      }"
+    language: text/javascript
 order: 3837

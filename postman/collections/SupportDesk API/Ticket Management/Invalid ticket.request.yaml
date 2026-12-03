@@ -1,0 +1,49 @@
+$kind: http-request
+url: http://localhost:3000/tickets/abc123
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"\",\r
+
+    \  \"description\": \"\",\r
+
+    \  \"priority\": \"P9\",\r
+
+    \  \"category\": \"InvalidCategory\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0lrn}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Invalid ticket ID returns 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Error response exists\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body.error).to.exist;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Standard response envelope\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");\r
+
+      });"
+    language: text/javascript
+order: 9371
