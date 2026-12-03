@@ -63,6 +63,10 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Install API dependencies for shared validation
+        run: npm ci
+        working-directory: apps/api
+
       - name: Run frontend type check
         run: npm run typecheck
 
