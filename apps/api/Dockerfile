@@ -9,10 +9,9 @@ RUN npm ci
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
 COPY tsconfig.json ./
+COPY tsconfig.build.json ./
 COPY src ./src
-RUN npx prisma generate --config prisma7.config.ts
-
-RUN npx tsc --noEmit false --allowImportingTsExtensions false --rewriteRelativeImportExtensions --outDir dist
+RUN npm run build
 
 FROM node:24-bookworm-slim AS production
 
@@ -28,4 +27,4 @@ COPY --from=build --chown=node:node /app/dist ./dist
 USER node
 EXPOSE 3000
 
-CMD ["node", "dist/src/server.js"]
+CMD ["npm", "start"]

@@ -1,9 +1,12 @@
 # SupportDesk
 
-The TypeScript API runs from `src/server.ts`. `app.js` remains unchanged; the
-`start` and `dev` scripts use the TypeScript server. After the web production
-build exists, Express serves it from the same port as the API. API calls use
-same-origin relative URLs, so no production `VITE_API_BASE_URL` is needed.
+The TypeScript API source is in `src/`. `npm run build` generates the Prisma
+Client and compiles the API to `dist/`, rewriting TypeScript import extensions
+for Node.js. `npm start` runs that production build; `npm run dev` runs the
+TypeScript source with `tsx`. Vercel's root `app.ts` entrypoint loads the
+compiled `dist/app.js`. After the web production build exists, Express serves
+it from the same port as the API. API calls use same-origin relative URLs, so
+no production `VITE_API_BASE_URL` is needed.
 
 ## Run
 
@@ -11,6 +14,7 @@ From `apps/api`:
 
 ```powershell
 npm run typecheck
+npm run build
 npm start
 ```
 
@@ -46,6 +50,7 @@ Push-Location apps/web
 npm run build
 Pop-Location
 Push-Location apps/api
+npm run build
 npm start
 Pop-Location
 ```

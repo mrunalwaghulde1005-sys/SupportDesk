@@ -2,16 +2,16 @@
   "name": "api",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/app.js",
   "scripts": {
     "test": "jest --runInBand",
-    "start": "tsx src/server.ts",
+    "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "seed": "tsx prisma/seed.ts",
     "evaluate:categorization": "tsx scripts/evaluate-categorization.ts",
     "admin:provision": "tsx prisma/provision-admin.ts",
-    "build": "prisma generate && tsc --noEmit"
+    "build": "prisma generate --config prisma7.config.ts && tsc -p tsconfig.build.json"
   },
   "keywords": [],
   "author": "",
