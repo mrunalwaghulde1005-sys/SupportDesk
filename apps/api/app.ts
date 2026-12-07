@@ -1,1 +1,4 @@
-export { default } from "./src/app.ts";
+import "express";
+import app from "./src/app.ts";
+
+module.exports = app;
