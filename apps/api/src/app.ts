@@ -1,4 +1,6 @@
 import express from "express";
+import cors from "cors";
+import { env } from "./config/env.ts";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { errorHandler } from "./middleware/error-handler.ts";
@@ -14,6 +16,7 @@ import { aiRoutes } from "./routes/ai.routes.ts";
 export const app = express();
 const frontendDistPath = path.resolve(__dirname, "../../web/dist");
 
+app.use(cors({ origin: env.CORS_ORIGIN }));
 app.use(requestLogger);
 app.use(express.json({ limit: "1mb" }));
 
@@ -70,3 +73,5 @@ app.use((_req, res) => {
 });
 
 app.use(errorHandler);
+
+export default app;
