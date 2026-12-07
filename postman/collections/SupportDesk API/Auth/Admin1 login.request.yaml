@@ -1,6 +1,8 @@
 $kind: http-request
 url: http://localhost:3000/auth/login
 method: POST
+headers:
+  Content-Type: application/json
 body:
   type: json
   content: "{\r
@@ -10,4 +12,38 @@ body:
     \  \"password\": \"ram@12345678\"\r
 
     }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0fac}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Admin login successful\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const response = pm.response.json();\r
+
+      const token = response.data?.token ?? response.token;\r
+
+      \r
+
+      pm.test(\"Admin JWT token received\", function () {\r
+
+      \    pm.expect(token).to.be.a(\"string\").and.not.empty;\r
+
+      });\r
+
+      \r
+
+      if (token) {\r
+
+      \    pm.environment.set(\"adminToken\", token);\r
+
+      }"
+    language: text/javascript
 order: 4837

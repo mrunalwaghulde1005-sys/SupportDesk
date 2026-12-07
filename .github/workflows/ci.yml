@@ -1,0 +1,74 @@
+name: SupportDesk CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/day-21-github-actions
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  api-checks:
+    name: API Dependency Install and Type Check
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Install API dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate --config prisma7.config.ts
+
+      - name: Run API type check
+        run: npm run typecheck
+
+  frontend-checks:
+    name: Frontend Dependency Install, Type Check and Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install API dependencies for shared validation
+        run: npm ci
+        working-directory: apps/api
+
+      - name: Run frontend type check
+        run: npm run typecheck
+
+      - name: Create frontend production build
+        run: npm run build

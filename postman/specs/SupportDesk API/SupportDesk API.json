@@ -1,0 +1,555 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SupportDesk API",
+    "version": "1.0.0",
+    "description": "Smoke tests and ticket CRUD for the SupportDesk TypeScript API."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Register login",
+        "responses": {},
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "name": "mrunal",
+                "email": "mrunal@gmail.com",
+                "password": "mrunal@12345678"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Customer 1 login",
+        "responses": {},
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "email": "mrunalwaghulde1005@gmail.com",
+                "password": "Mrunal@123"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ]
+      }
+    },
+    "/tickets": {
+      "post": {
+        "summary": "Create ticket",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Login Issue",
+                "description": "I am unable to login to my account.",
+                "priority": "P2",
+                "category": "Technical"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Ticket List",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/68": {
+      "get": {
+        "summary": "Get Ticket by ID",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update ticket",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Login Issue - Updated",
+                "description": "I am still unable to login to my account.",
+                "priority": "P1",
+                "category": "Technical"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Partially Update Ticket",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Login Issue - PATCH Updated"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/68/close": {
+      "patch": {
+        "summary": "Close Ticket",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/68/reopen": {
+      "patch": {
+        "summary": "Reopen Ticket",
+        "responses": {},
+        "tags": [
+          "Ticket Management"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tickets": {
+      "get": {
+        "summary": "Get all tickets",
+        "responses": {},
+        "tags": [
+          "Admin Module"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/tickets/68": {
+      "patch": {
+        "summary": "Update Ticket – Admin",
+        "responses": {},
+        "tags": [
+          "Admin Module"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "priority": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "priority": "P1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/tickets/68/assignment": {
+      "patch": {
+        "summary": "Assign Ticket to Agent 1",
+        "responses": {},
+        "tags": [
+          "Admin Module"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assigneeId": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "assigneeId": 6
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "summary": "Get All Users – Admin",
+        "responses": {},
+        "tags": [
+          "Admin Module"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/68/comments": {
+      "get": {
+        "summary": "Get Ticket Comments",
+        "responses": {},
+        "tags": [
+          "Customer Module"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add Public Comment",
+        "responses": {},
+        "tags": [
+          "Comments Module"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "body": "Your issue is being investigated. We will update you soon.",
+                "visibility": "PUBLIC"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/abc": {
+      "get": {
+        "summary": "Get Ticket with Invalid ID",
+        "responses": {},
+        "tags": [
+          "(Neg Test )Validation & Error Handling"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/1": {
+      "get": {
+        "summary": "Customer Access Other Customer Ticket",
+        "responses": {},
+        "tags": [
+          "(Neg Test )Validation & Error Handling"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/66": {
+      "get": {
+        "summary": "Get Ticket Details",
+        "responses": {},
+        "tags": [
+          "Environment Testing"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/66/comments": {
+      "get": {
+        "summary": "Get Admin Ticket Comments",
+        "responses": {},
+        "tags": [
+          "Environment Testing"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/68/ai/categorize": {
+      "post": {
+        "summary": "Auto Categorise",
+        "responses": {},
+        "tags": [
+          "Gemini AI Testing"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/tickets/68/ai/suggest-reply": {
+      "post": {
+        "summary": "Suggest Reply",
+        "responses": {},
+        "tags": [
+          "Gemini AI Testing"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/tickets/1/ai/suggest-reply": {
+      "post": {
+        "summary": "PII Masking",
+        "responses": {},
+        "tags": [
+          "Day 17 - AI Guardrails Testing"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ticketId": {
+                    "type": "integer"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "ticketId": 54,
+                "message": "My email is testuser@gmail.com and my phone number is 9876543210. Please help me with my account."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/75/ai/categorize": {
+      "post": {
+        "summary": "Zod Output Validation – AI Categorization",
+        "responses": {},
+        "tags": [
+          "Day 17 - AI Guardrails Testing"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

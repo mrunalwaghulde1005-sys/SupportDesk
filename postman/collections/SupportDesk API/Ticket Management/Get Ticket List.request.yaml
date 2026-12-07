@@ -6,5 +6,33 @@ headers:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0no0}}"
+    token: "{{json_web_token_0lrn}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"List tickets returns 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response has standard envelope\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Tickets data is an array\", function () {\r
+
+      \    const body = pm.response.json();\r
+
+      \    pm.expect(body.data).to.be.an(\"array\");\r
+
+      });"
+    language: text/javascript
 order: 4000

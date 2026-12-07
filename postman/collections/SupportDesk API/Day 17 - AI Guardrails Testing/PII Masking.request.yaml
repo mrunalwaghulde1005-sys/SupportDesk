@@ -10,13 +10,14 @@ body:
 
     \  \"ticketId\": 54,\r
 
-    \  \"message\": \"My email is testuser@gmail.com and my phone number is 9876543210. Please help me with my account.\"\r
+    \  \"message\": \"My email is testuser@gmail.com and my phone number is
+    9876543210. Please help me with my account.\"\r
 
     }"
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_08f6}}"
+    token: "{{json_web_token_0akq}}"
 settings:
   disabledSystemHeaders:
     - accept

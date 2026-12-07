@@ -5,7 +5,8 @@ body:
   type: json
   content: "{\r
 
-    \  \"body\": \"Your issue is being investigated. We will update you soon.\",\r
+    \  \"body\": \"Your issue is being investigated. We will update you
+    soon.\",\r
 
     \  \"visibility\": \"PUBLIC\"\r
 
@@ -13,5 +14,5 @@ body:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0syx}}"
+    token: "{{json_web_token_0mgu}}"
 order: 2000

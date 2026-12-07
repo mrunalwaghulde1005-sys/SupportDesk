@@ -4,5 +4,5 @@ method: GET
 auth:
   type: bearer
   credentials:
-    token: invalid-token-12345
+    token: "{{auth_secret_033f}}"
 order: 4000
