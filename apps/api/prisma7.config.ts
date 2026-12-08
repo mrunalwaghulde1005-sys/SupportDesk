@@ -7,6 +7,8 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL_POOLED"],
+    url:
+      process.env["SUPPORTDESK_DATABASE_URL"] ??
+      process.env["DIRECT_URL"],
   },
 });
