@@ -15,7 +15,7 @@ export const envSchema = z.object({
   JWT_SECRET: z
     .string({ error: "JWT_SECRET is required" })
     .min(32, "JWT_SECRET must be at least 32 characters"),
-      CORS_ORIGIN: z
+  CORS_ORIGIN: z
     .string()
     .min(1, "CORS_ORIGIN is required")
     .default("http://localhost:3000"),
@@ -29,7 +29,15 @@ export const envSchema = z.object({
   AI_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
 });
 
-const parsedEnv = envSchema.safeParse(process.env);
+const runtimeDatabaseUrl =
+  process.env["SUPPORTDESK_DATABASE_URL_POOLED"] ??
+  process.env["DATABASE_URL_POOLED"] ??
+  process.env["DATABASE_URL"];
+
+const parsedEnv = envSchema.safeParse({
+  ...process.env,
+  DATABASE_URL: runtimeDatabaseUrl,
+});
 
 if (!parsedEnv.success) {
   const issues = parsedEnv.error.issues
