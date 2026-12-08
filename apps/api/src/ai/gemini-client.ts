@@ -1,6 +1,6 @@
-import { env } from "../config/env.ts";
-import { HttpError } from "../http/errors.ts";
-import type { AiFeature, ProviderUsage } from "./usage.ts";
+import { env } from "../config/env.js";
+import { HttpError } from "../http/errors.js";
+import type { AiFeature, ProviderUsage } from "./usage.js";
 
 type JsonRecord = Record<string, unknown>;
 

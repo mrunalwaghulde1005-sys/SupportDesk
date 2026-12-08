@@ -1,8 +1,8 @@
 import { Router } from "express";
-import * as aiController from "../controllers/ai.controller.ts";
-import { asyncHandler } from "../middleware/async-handler.ts";
-import { requireRole } from "../middleware/require-role.ts";
-import { aiRateLimit } from "../middleware/ai-rate-limit.ts";
+import * as aiController from "../controllers/ai.controller.js";
+import { asyncHandler } from "../middleware/async-handler.js";
+import { requireRole } from "../middleware/require-role.js";
+import { aiRateLimit } from "../middleware/ai-rate-limit.js";
 
 export const aiRoutes = Router({ mergeParams: true });
 aiRoutes.use(requireRole("ADMIN", "AGENT"));

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { RequestHandler } from "express";
-import { env } from "../config/env.ts";
-import { sendError } from "../http/response.ts";
+import { env } from "../config/env.js";
+import { sendError } from "../http/response.js";
 
 const expectedKey = Buffer.from(env.API_KEY, "utf8");
 

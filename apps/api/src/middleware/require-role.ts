@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { sendError } from "../http/response.ts";
+import { sendError } from "../http/response.js";
 
 type UserRole = "CUSTOMER" | "AGENT" | "ADMIN";
 

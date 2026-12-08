@@ -1,15 +1,15 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env.ts";
-import { HttpError } from "../http/errors.ts";
+import { env } from "../config/env.js";
+import { HttpError } from "../http/errors.js";
 import {
   createUser,
   findUserByEmail,
-} from "../repositories/user.repository.ts";
+} from "../repositories/user.repository.js";
 import type {
   RegisterInput,
   LoginInput,
-} from "../validation/auth.schemas.ts";
+} from "../validation/auth.schemas.js";
 
 function createToken(userId: number): string {
   return jwt.sign(

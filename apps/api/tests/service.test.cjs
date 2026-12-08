@@ -10,8 +10,8 @@ const mockUserRepository = {
   findUserById: jest.fn(),
 };
 
-jest.mock("../src/repositories/ticket.repository.ts", () => mockRepository);
-jest.mock("../src/repositories/user.repository.ts", () => mockUserRepository);
+jest.mock("../src/repositories/ticket.repository.js", () => mockRepository);
+jest.mock("../src/repositories/user.repository.js", () => mockUserRepository);
 
 const ticketService = require("../src/services/ticket.service.ts");
 const { HttpError } = require("../src/http/errors.ts");

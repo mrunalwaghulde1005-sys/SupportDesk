@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import * as userRepository from "../repositories/user.repository.ts";
+import * as userRepository from "../repositories/user.repository.js";
 
 export const provisionAdminSchema = z.object({
   name: z.string().trim().min(1).max(120),

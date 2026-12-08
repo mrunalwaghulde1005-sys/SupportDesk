@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import { sendSuccess } from "../http/response.ts";
-import * as authService from "../services/auth.service.ts";
+import { sendSuccess } from "../http/response.js";
+import * as authService from "../services/auth.service.js";
 import {
   registerSchema,
   loginSchema,
-} from "../validation/auth.schemas.ts";
+} from "../validation/auth.schemas.js";
 
 export async function register(req: Request, res: Response): Promise<void> {
   const input = registerSchema.parse(req.body);

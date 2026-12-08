@@ -1,8 +1,8 @@
 import { Router } from "express";
-import * as adminController from "../controllers/admin.controller.ts";
-import * as ticketController from "../controllers/ticket.controller.ts";
-import { asyncHandler } from "../middleware/async-handler.ts";
-import { requireRole } from "../middleware/require-role.ts";
+import * as adminController from "../controllers/admin.controller.js";
+import * as ticketController from "../controllers/ticket.controller.js";
+import { asyncHandler } from "../middleware/async-handler.js";
+import { requireRole } from "../middleware/require-role.js";
 
 export const adminRoutes = Router();
 adminRoutes.use(requireRole("ADMIN"));

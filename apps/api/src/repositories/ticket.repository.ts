@@ -1,13 +1,13 @@
 
-import { Prisma, PrismaClient } from "../generated/prisma/client.ts";
+import { Prisma, PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { env } from "../config/env.ts";
-import { HttpError } from "../http/errors.ts";
+import { env } from "../config/env.js";
+import { HttpError } from "../http/errors.js";
 import type {
   CreateTicketInput,
   TicketListQuery,
   UpdateTicketInput,
-} from "../validation/ticket.schemas.ts";
+} from "../validation/ticket.schemas.js";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),

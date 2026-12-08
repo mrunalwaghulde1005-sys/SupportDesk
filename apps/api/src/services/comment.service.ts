@@ -1,7 +1,7 @@
-import { HttpError } from "../http/errors.ts";
-import * as commentRepository from "../repositories/comment.repository.ts";
-import * as ticketRepository from "../repositories/ticket.repository.ts";
-import type { CreateCommentInput } from "../validation/comment.schemas.ts";
+import { HttpError } from "../http/errors.js";
+import * as commentRepository from "../repositories/comment.repository.js";
+import * as ticketRepository from "../repositories/ticket.repository.js";
+import type { CreateCommentInput } from "../validation/comment.schemas.js";
 
 type AuthenticatedUser = { id: number; role: "CUSTOMER" | "AGENT" | "ADMIN" };
 

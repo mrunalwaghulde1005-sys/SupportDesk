@@ -19,9 +19,9 @@ const mockCommentRepository = {
   createComment: jest.fn(),
 };
 
-jest.mock("../src/repositories/ticket.repository.ts", () => mockRepository);
-jest.mock("../src/repositories/user.repository.ts", () => mockUserRepository);
-jest.mock("../src/repositories/comment.repository.ts", () => mockCommentRepository);
+jest.mock("../src/repositories/ticket.repository.js", () => mockRepository);
+jest.mock("../src/repositories/user.repository.js", () => mockUserRepository);
+jest.mock("../src/repositories/comment.repository.js", () => mockCommentRepository);
 
 const request = require("supertest");
 const jwt = require("jsonwebtoken");

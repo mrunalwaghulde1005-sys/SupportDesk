@@ -1,17 +1,17 @@
 import express from "express";
 import cors from "cors";
-import { env } from "./config/env.ts";
+import { env } from "./config/env.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { errorHandler } from "./middleware/error-handler.ts";
-import { requestLogger } from "./middleware/request-logger.ts";
-import { sendError, sendSuccess } from "./http/response.ts";
-import { requireAuth } from "./middleware/require-auth.ts";
-import { ticketRoutes } from "./routes/ticket.routes.ts";
-import { authRoutes } from "./routes/auth.routes.ts";
-import { adminRoutes } from "./routes/admin.routes.ts";
-import { commentRoutes } from "./routes/comment.routes.ts";
-import { aiRoutes } from "./routes/ai.routes.ts";
+import { errorHandler } from "./middleware/error-handler.js";
+import { requestLogger } from "./middleware/request-logger.js";
+import { sendError, sendSuccess } from "./http/response.js";
+import { requireAuth } from "./middleware/require-auth.js";
+import { ticketRoutes } from "./routes/ticket.routes.js";
+import { authRoutes } from "./routes/auth.routes.js";
+import { adminRoutes } from "./routes/admin.routes.js";
+import { commentRoutes } from "./routes/comment.routes.js";
+import { aiRoutes } from "./routes/ai.routes.js";
 
 export const app = express();
 const frontendDistPath = path.resolve(__dirname, "../../web/dist");

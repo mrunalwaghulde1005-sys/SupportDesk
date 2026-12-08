@@ -1,6 +1,6 @@
 import { rateLimit } from "express-rate-limit";
 import type { Request } from "express";
-import { sendError } from "../http/response.ts";
+import { sendError } from "../http/response.js";
 
 export const aiRateLimit = rateLimit({
   windowMs: Number(process.env.AI_RATE_LIMIT_WINDOW_MS ?? 60000),

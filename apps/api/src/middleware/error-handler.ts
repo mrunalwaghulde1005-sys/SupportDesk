@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
-import { HttpError } from "../http/errors.ts";
-import { sendError } from "../http/response.ts";
+import { HttpError } from "../http/errors.js";
+import { sendError } from "../http/response.js";
 
 function isMalformedJsonError(
   error: unknown,

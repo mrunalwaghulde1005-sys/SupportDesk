@@ -1,4 +1,4 @@
-import { CommentVisibility } from "../generated/prisma/enums.ts";
+import { CommentVisibility } from "../generated/prisma/enums.js";
 import { z } from "zod";
 
 export const commentTicketIdSchema = z.object({

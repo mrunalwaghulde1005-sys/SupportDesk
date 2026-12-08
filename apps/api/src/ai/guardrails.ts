@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { suggestedTicketSchema } from "./schemas.ts";
+import { suggestedTicketSchema } from "./schemas.js";
 
 export const AI_TITLE_MAX_LENGTH = 120;
 export const AI_DESCRIPTION_MAX_LENGTH = 5000;

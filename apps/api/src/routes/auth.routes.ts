@@ -1,6 +1,6 @@
 import { Router } from "express";
-import * as authController from "../controllers/auth.controller.ts";
-import { asyncHandler } from "../middleware/async-handler.ts";
+import * as authController from "../controllers/auth.controller.js";
+import { asyncHandler } from "../middleware/async-handler.js";
 
 export const authRoutes = Router();
 

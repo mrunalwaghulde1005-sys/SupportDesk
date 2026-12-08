@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import * as userRepository from "../repositories/user.repository.ts";
+import * as userRepository from "../repositories/user.repository.js";
 
 const updateAgentPasswordSchema = z.object({
   email: z.literal("agent1@demo.local"),

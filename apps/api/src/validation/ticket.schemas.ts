@@ -1,4 +1,4 @@
-import { TicketPriority, TicketStatus } from "../domain/ticket.ts";
+import { TicketPriority, TicketStatus } from "../domain/ticket.js";
 import { z } from "zod";
 
 const ticketFields = {

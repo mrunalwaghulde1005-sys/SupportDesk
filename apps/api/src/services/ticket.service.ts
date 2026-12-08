@@ -1,13 +1,13 @@
 
-import { TicketStatus } from "../domain/ticket.ts";
-import { HttpError } from "../http/errors.ts";
-import * as ticketRepository from "../repositories/ticket.repository.ts";
-import * as userRepository from "../repositories/user.repository.ts";
+import { TicketStatus } from "../domain/ticket.js";
+import { HttpError } from "../http/errors.js";
+import * as ticketRepository from "../repositories/ticket.repository.js";
+import * as userRepository from "../repositories/user.repository.js";
 import type {
   CreateTicketInput,
   TicketListQuery,
   UpdateTicketInput,
-} from "../validation/ticket.schemas.ts";
+} from "../validation/ticket.schemas.js";
 
 type AuthenticatedUser = {
   id: number;

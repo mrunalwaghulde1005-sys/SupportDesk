@@ -1,14 +1,14 @@
 
 import type { Request, Response } from "express";
-import * as ticketService from "../services/ticket.service.ts";
-import { sendSuccess } from "../http/response.ts";
+import * as ticketService from "../services/ticket.service.js";
+import { sendSuccess } from "../http/response.js";
 import {
   createTicketSchema,
   ticketIdSchema,
   ticketListQuerySchema,
   updateTicketSchema,
-} from "../validation/ticket.schemas.ts";
-import { assignTicketSchema } from "../validation/admin.schemas.ts";
+} from "../validation/ticket.schemas.js";
+import { assignTicketSchema } from "../validation/admin.schemas.js";
 
 function parseTicketId(req: Request): number {
   return ticketIdSchema.parse(req.params).id;

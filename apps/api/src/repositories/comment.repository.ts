@@ -1,7 +1,7 @@
-import { PrismaClient } from "../generated/prisma/client.ts";
+import { PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { env } from "../config/env.ts";
-import type { CreateCommentInput } from "../validation/comment.schemas.ts";
+import { env } from "../config/env.js";
+import type { CreateCommentInput } from "../validation/comment.schemas.js";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),

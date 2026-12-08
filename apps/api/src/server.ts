@@ -1,6 +1,6 @@
-import { env } from "./config/env.ts";
-import { app } from "./app.ts";
-import { disconnectDatabase } from "./repositories/ticket.repository.ts";
+import { env } from "./config/env.js";
+import { app } from "./app.js";
+import { disconnectDatabase } from "./repositories/ticket.repository.js";
 
 const server = app.listen(env.PORT, () => {
   console.info(`SupportDesk API listening on port ${env.PORT}`);

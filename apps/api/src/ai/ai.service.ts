@@ -1,12 +1,12 @@
-import * as commentService from "../services/comment.service.ts";
-import * as ticketService from "../services/ticket.service.ts";
-import { HttpError } from "../http/errors.ts";
-import { categorizeTicketPromptV1 } from "./prompts/categorize-ticket.v1.ts";
-import { suggestReplyPromptV1 } from "./prompts/suggest-reply.v1.ts";
-import { getAiProvider } from "./gemini-client.ts";
-import { suggestedTicketJsonSchema } from "./schemas.ts";
-import { logUsage } from "./usage.ts";
-import { AI_TIMEOUT_MS, buildGuardedContext, limitText, moderationCheck, validateCategorizationJson } from "./guardrails.ts";
+import * as commentService from "../services/comment.service.js";
+import * as ticketService from "../services/ticket.service.js";
+import { HttpError } from "../http/errors.js";
+import { categorizeTicketPromptV1 } from "./prompts/categorize-ticket.v1.js";
+import { suggestReplyPromptV1 } from "./prompts/suggest-reply.v1.js";
+import { getAiProvider } from "./gemini-client.js";
+import { suggestedTicketJsonSchema } from "./schemas.js";
+import { logUsage } from "./usage.js";
+import { AI_TIMEOUT_MS, buildGuardedContext, limitText, moderationCheck, validateCategorizationJson } from "./guardrails.js";
 
 export type AiUser = { id: number; role: "CUSTOMER" | "AGENT" | "ADMIN" };
 

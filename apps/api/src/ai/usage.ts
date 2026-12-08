@@ -1,5 +1,5 @@
-import { env } from "../config/env.ts";
-import { estimateCostUsd, modelPricing } from "./pricing.ts";
+import { env } from "../config/env.js";
+import { estimateCostUsd, modelPricing } from "./pricing.js";
 
 export type ProviderUsage = {
   input_tokens?: number;

@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { sendError, sendSuccess } from "../http/response.ts";
-import { ticketIdSchema } from "../validation/ticket.schemas.ts";
-import * as aiService from "../ai/ai.service.ts";
+import { sendError, sendSuccess } from "../http/response.js";
+import { ticketIdSchema } from "../validation/ticket.schemas.js";
+import * as aiService from "../ai/ai.service.js";
 
 function parseTicketId(req: Request): number {
   return ticketIdSchema.parse(req.params).id;
