@@ -44,7 +44,7 @@ let unauthorizedHandler: (() => void) | undefined;
 // Keep API calls same-origin in development (through Vite's proxy) and in
 // production (through Express). This also lets a forwarded frontend port proxy
 // API calls from mobile browsers without exposing a second backend URL.
-const apiBaseUrl = "";
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
