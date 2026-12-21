@@ -1,3 +1,4 @@
+
 export interface ApiErrorDetails {
   path: string[];
   message: string;
@@ -25,7 +26,12 @@ export class ApiClientError extends Error {
   readonly status: number | null;
   readonly details: ApiErrorDetails[];
 
-  constructor(code: string, message: string, status: number | null, details: ApiErrorDetails[] = []) {
+  constructor(
+    code: string,
+    message: string,
+    status: number | null,
+    details: ApiErrorDetails[] = [],
+  ) {
     super(message);
     this.name = "ApiClientError";
     this.code = code;
@@ -41,10 +47,11 @@ type RequestOptions = Omit<RequestInit, "body"> & {
 
 let unauthorizedHandler: (() => void) | undefined;
 
-// Keep API calls same-origin in development (through Vite's proxy) and in
-// production (through Express). This also lets a forwarded frontend port proxy
-// API calls from mobile browsers without exposing a second backend URL.
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+
+export function getApiUrl(path: string): string {
+  return `${apiBaseUrl}${path}`;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -71,8 +78,12 @@ function parseApiError(value: unknown): ApiErrorBody | null {
     code: value.code,
     message: value.message,
     details: Array.isArray(value.details)
-      ? value.details.filter((detail): detail is ApiErrorDetails =>
-          isRecord(detail) && Array.isArray(detail.path) && detail.path.every((part) => typeof part === "string") && typeof detail.message === "string",
+      ? value.details.filter(
+          (detail): detail is ApiErrorDetails =>
+            isRecord(detail) &&
+            Array.isArray(detail.path) &&
+            detail.path.every((part) => typeof part === "string") &&
+            typeof detail.message === "string",
         )
       : [],
   };
@@ -108,6 +119,7 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<ApiResponseWithMeta<T>> {
   const { body, token, headers: requestHeaders, ...requestOptions } = options;
+
   const headers = new Headers(requestHeaders);
   headers.set("Accept", "application/json");
 
@@ -120,8 +132,9 @@ async function request<T>(
   }
 
   let response: Response;
+
   try {
-    response = await fetch(`${apiBaseUrl}${path}`, {
+    response = await fetch(getApiUrl(path), {
       ...requestOptions,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -139,6 +152,7 @@ async function request<T>(
   }
 
   let responseBody: unknown;
+
   try {
     responseBody = await response.json();
   } catch {
@@ -172,25 +186,50 @@ async function request<T>(
     );
   }
 
-  return { data: envelope.data as T, meta: envelope.meta };
+  return {
+    data: envelope.data as T,
+    meta: envelope.meta,
+  };
 }
 
 export const apiClient = {
   get<T>(path: string, token?: string): Promise<T> {
-    return request<T>(path, { method: "GET", token }).then((response) => response.data);
+    return request<T>(path, {
+      method: "GET",
+      token,
+    }).then((response) => response.data);
   },
 
-  getWithMeta<T>(path: string, token?: string): Promise<ApiResponseWithMeta<T>> {
-    return request<T>(path, { method: "GET", token });
+  getWithMeta<T>(
+    path: string,
+    token?: string,
+  ): Promise<ApiResponseWithMeta<T>> {
+    return request<T>(path, {
+      method: "GET",
+      token,
+    });
   },
 
   post<T>(path: string, body: unknown, token?: string): Promise<T> {
-    return request<T>(path, { method: "POST", body, token }).then((response) => response.data);
+    return request<T>(path, {
+      method: "POST",
+      body,
+      token,
+    }).then((response) => response.data);
   },
+
   patch<T>(path: string, body?: unknown, token?: string): Promise<T> {
-    return request<T>(path, { method: "PATCH", body, token }).then((response) => response.data);
+    return request<T>(path, {
+      method: "PATCH",
+      body,
+      token,
+    }).then((response) => response.data);
   },
+
   delete<T>(path: string, token?: string): Promise<T> {
-    return request<T>(path, { method: "DELETE", token }).then((response) => response.data);
+    return request<T>(path, {
+      method: "DELETE",
+      token,
+    }).then((response) => response.data);
   },
 };
