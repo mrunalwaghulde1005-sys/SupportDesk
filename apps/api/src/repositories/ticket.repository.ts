@@ -59,6 +59,9 @@ export async function findTickets(
       orderBy: { id: "asc" },
       skip,
       take: query.limit,
+      include: {
+        createdBy: { select: { id: true, name: true, email: true } },
+      },
     }),
     prisma.ticket.count({ where }),
   ]);
@@ -67,7 +70,12 @@ export async function findTickets(
 }
 
 export async function findTicketById(id: number) {
-  return prisma.ticket.findUnique({ where: { id } });
+  return prisma.ticket.findUnique({
+    where: { id },
+    include: {
+      createdBy: { select: { id: true, name: true, email: true } },
+    },
+  });
 }
 
 export async function createTicket(input: CreateTicketInput) {

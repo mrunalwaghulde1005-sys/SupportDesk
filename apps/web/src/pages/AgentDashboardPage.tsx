@@ -11,6 +11,7 @@ import { Button } from "../components/ui-components";
 const ticketStatuses: TicketStatus[] = ["OPEN", "IN_PROGRESS", "WAITING_ON_CUSTOMER", "RESOLVED", "CLOSED"];
 
 export default function AgentDashboardPage(): ReactElement {
+  const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<TicketStatus | "ALL">("ALL");
   const { session } = useAuthentication();
   const query = useQuery({
@@ -21,10 +22,23 @@ export default function AgentDashboardPage(): ReactElement {
   });
   const tickets = query.data ?? [];
   const countByStatus = (status: string): number => tickets.filter((ticket) => ticket.status === status).length;
-  const filteredTickets = statusFilter === "ALL" ? tickets : tickets.filter((ticket) => ticket.status === statusFilter);
-  const recentTickets = [...filteredTickets].sort((left, right) =>
-    (Date.parse(right.updatedAt ?? "") || 0) - (Date.parse(left.updatedAt ?? "") || 0),
-  ).slice(0, 8);
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const filteredTickets = tickets
+    .filter((ticket) => statusFilter === "ALL" || ticket.status === statusFilter)
+    .filter((ticket) => {
+      if (!normalizedSearch) return true;
+      return [
+        String(ticket.id),
+        ticket.title,
+        ticket.description,
+        ticket.category,
+        ticket.createdBy?.name ?? "",
+        ticket.createdBy?.email ?? "",
+      ].some((value) => value.toLocaleLowerCase().includes(normalizedSearch));
+    })
+    .sort((left, right) =>
+      (Date.parse(right.updatedAt ?? "") || 0) - (Date.parse(left.updatedAt ?? "") || 0),
+    );
   const statusSegments: ChartSegment[] = ["OPEN", "IN_PROGRESS", "WAITING_ON_CUSTOMER", "RESOLVED", "CLOSED"].map((status) => ({
     label: status.replaceAll("_", " "), value: countByStatus(status), color: statusChartColors[status] ?? "#64748b",
   }));
@@ -36,18 +50,31 @@ export default function AgentDashboardPage(): ReactElement {
     <DashboardHero eyebrow="Agent workspace" title="Assigned tickets" description={`Welcome back, ${session?.user.name ?? "there"}. Review your support queue and keep each conversation moving.`} />
     <section aria-label="Assigned ticket analytics">
       <div className="mb-4"><h2 className="text-lg font-semibold tracking-tight text-slate-950">Your ticket analytics</h2><p className="mt-1 text-sm text-slate-500">A live summary of your assigned queue</p></div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatisticCard label="Assigned tickets" value={query.isSuccess ? tickets.length : "—"} hint="Tickets assigned to you" />
         <StatisticCard label="Open" value={query.isSuccess ? countByStatus("OPEN") : "—"} />
         <StatisticCard label="In progress" value={query.isSuccess ? countByStatus("IN_PROGRESS") : "—"} />
-        <StatisticCard label="Resolved or closed" value={query.isSuccess ? countByStatus("RESOLVED") + countByStatus("CLOSED") : "—"} />
+        <StatisticCard label="Waiting for customer" value={query.isSuccess ? countByStatus("WAITING_ON_CUSTOMER") : "—"} />
+        <StatisticCard label="Resolved" value={query.isSuccess ? countByStatus("RESOLVED") : "—"} />
       </div>
     </section>
     {query.isSuccess && tickets.length > 0 && <section aria-label="Assigned ticket charts" className="grid gap-5 xl:grid-cols-2"><DonutChart segments={statusSegments} title="Ticket status distribution" /><BarChart segments={prioritySegments} title="Tickets by priority" /></section>}
     <section aria-labelledby="agent-queue-heading" className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_3px_16px_rgba(29,37,70,0.04)]" id="assigned-tickets">
       <div className="border-b border-slate-100 px-5 py-5 sm:px-6"><h2 className="text-base font-semibold tracking-tight text-slate-950" id="agent-queue-heading">My assigned tickets</h2><p className="mt-1 text-sm text-slate-500">Recent work assigned to your account</p></div>
       {query.isSuccess && tickets.length > 0 && (
-        <nav aria-label="Filter assigned tickets by status" className="flex max-w-full gap-2 overflow-x-auto border-b border-slate-100 px-4 py-3 sm:px-6">
+        <div className="space-y-3 border-b border-slate-100 px-4 py-3 sm:px-6">
+        <label className="block">
+          <span className="sr-only">Search assigned tickets</span>
+          <input
+            aria-label="Search assigned tickets"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by ticket, customer, or category"
+            type="search"
+            value={search}
+          />
+        </label>
+        <nav aria-label="Filter assigned tickets by status" className="flex max-w-full gap-2 overflow-x-auto">
           <Button aria-pressed={statusFilter === "ALL"} className="shrink-0 px-3 py-2 text-xs" onClick={() => setStatusFilter("ALL")} type="button" variant={statusFilter === "ALL" ? "primary" : "secondary"}>
             All ({tickets.length})
           </Button>
@@ -57,20 +84,20 @@ export default function AgentDashboardPage(): ReactElement {
             </Button>
           ))}
         </nav>
+        </div>
       )}
       {query.isPending && <ContentState tone="loading">Loading assigned tickets…</ContentState>}
       {query.isError && <ContentState tone="error">{query.error.message}</ContentState>}
       {query.isSuccess && tickets.length === 0 && <ContentState>No tickets are assigned to you yet.</ContentState>}
-      {query.isSuccess && tickets.length > 0 && filteredTickets.length === 0 && <ContentState>No assigned tickets match this status.</ContentState>}
-      {query.isSuccess && recentTickets.length > 0 && <>
+      {query.isSuccess && tickets.length > 0 && filteredTickets.length === 0 && <ContentState>No assigned tickets match your search and status filters.</ContentState>}
+      {query.isSuccess && filteredTickets.length > 0 && <>
         <div className="divide-y divide-slate-100 lg:hidden">
-          {recentTickets.map((ticket) => <TicketRow ariaLabel={`View assigned ticket #${ticket.id}: ${ticket.title}`} dateLabel="Updated" key={ticket.id} ticket={ticket} to={`/agent/tickets/${ticket.id}`} />)}
+          {filteredTickets.map((ticket) => <TicketRow ariaLabel={`View assigned ticket #${ticket.id}: ${ticket.title}`} dateLabel="Updated" key={ticket.id} showCustomer ticket={ticket} to={`/agent/tickets/${ticket.id}`} />)}
         </div>
         <div className="hidden lg:block">
-          <TicketListTable ariaLabel="Agent assigned tickets" dateLabel="Updated" dateValueForTicket={(ticket) => ticket.updatedAt} hrefForTicket={(ticket) => `/agent/tickets/${ticket.id}`} tickets={recentTickets} />
+          <TicketListTable ariaLabel="Agent assigned tickets" dateLabel="Updated" dateValueForTicket={(ticket) => ticket.updatedAt} hrefForTicket={(ticket) => `/agent/tickets/${ticket.id}`} showCustomer tickets={filteredTickets} />
         </div>
       </>}
-      {query.isSuccess && filteredTickets.length > recentTickets.length && <p className="border-t border-slate-100 px-5 py-3 text-center text-xs text-slate-500">Showing your {recentTickets.length} most recently updated tickets.</p>}
     </section>
   </div>;
 }

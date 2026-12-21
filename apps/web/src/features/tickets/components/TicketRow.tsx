@@ -10,6 +10,7 @@ interface TicketRowProps {
   ariaLabel?: string;
   dateLabel?: string;
   dateValue?: string | null;
+  showCustomer?: boolean;
 }
 
 export default function TicketRow({
@@ -18,6 +19,7 @@ export default function TicketRow({
   ariaLabel = `View ticket #${ticket.id}: ${ticket.title}`,
   dateLabel = "Last updated",
   dateValue = ticket.updatedAt,
+  showCustomer = false,
 }: TicketRowProps): ReactElement {
   return (
     <Link
@@ -32,6 +34,12 @@ export default function TicketRow({
         <p className="mt-1 truncate text-sm font-semibold text-slate-800 group-hover:text-indigo-700">
           {ticket.title}
         </p>
+        {showCustomer && (
+          <p className="mt-1 truncate text-xs text-slate-500">
+            {ticket.createdBy?.name ?? `Customer #${ticket.createdById}`}
+            {ticket.createdBy?.email ? ` · ${ticket.createdBy.email}` : ""}
+          </p>
+        )}
       </div>
 
       <div className="col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto lg:justify-self-start">

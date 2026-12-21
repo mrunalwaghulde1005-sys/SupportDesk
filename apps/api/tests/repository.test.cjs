@@ -65,6 +65,9 @@ describe("ticket repository", () => {
         where: { status: "OPEN", priority: "P1" },
         skip: 10,
         take: 10,
+        include: {
+          createdBy: { select: { id: true, name: true, email: true } },
+        },
       }),
     );
   });
@@ -73,8 +76,22 @@ describe("ticket repository", () => {
     mockPrisma.ticket.findMany.mockResolvedValue([{ id: 7, assigneeId: 4 }]);
     mockPrisma.ticket.count.mockResolvedValue(1);
     await repository.findTickets({ page: 1, limit: 20 }, undefined, 4);
-    expect(mockPrisma.ticket.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { assigneeId: 4 } }));
+    expect(mockPrisma.ticket.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { assigneeId: 4 },
+      include: { createdBy: { select: { id: true, name: true, email: true } } },
+    }));
     expect(mockPrisma.ticket.count).toHaveBeenCalledWith({ where: { assigneeId: 4 } });
+  });
+
+  test("includes only safe customer fields when reading a ticket", async () => {
+    mockPrisma.ticket.findUnique.mockResolvedValue({ id: 7 });
+
+    await repository.findTicketById(7);
+
+    expect(mockPrisma.ticket.findUnique).toHaveBeenCalledWith({
+      where: { id: 7 },
+      include: { createdBy: { select: { id: true, name: true, email: true } } },
+    });
   });
 
   test("maps missing records and relational conflicts to safe HTTP errors", async () => {

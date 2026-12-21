@@ -11,6 +11,7 @@ interface Props {
   dateLabel: "Created" | "Updated";
   dateValueForTicket: (ticket: Ticket) => string | null;
   ariaLabel: string;
+  showCustomer?: boolean;
 }
 
 export function TicketListTable({
@@ -19,12 +20,14 @@ export function TicketListTable({
   dateLabel,
   dateValueForTicket,
   ariaLabel,
+  showCustomer = false,
 }: Props): ReactElement {
   return (
-    <ResponsiveTable ariaLabel={ariaLabel} className="min-w-[760px]">
+    <ResponsiveTable ariaLabel={ariaLabel} className={showCustomer ? "min-w-[900px]" : "min-w-[760px]"}>
       <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
         <tr>
           <th className="px-5 py-3" scope="col">Ticket</th>
+          {showCustomer && <th className="px-4 py-3" scope="col">Customer</th>}
           <th className="px-4 py-3" scope="col">Category</th>
           <th className="px-4 py-3" scope="col">Priority</th>
           <th className="px-4 py-3" scope="col">Status</th>
@@ -43,6 +46,16 @@ export function TicketListTable({
                 {ticket.title}
               </span>
             </th>
+            {showCustomer && (
+              <td className="px-4 py-4 text-sm">
+                <span className="block font-medium text-slate-800">
+                  {ticket.createdBy?.name ?? `Customer #${ticket.createdById}`}
+                </span>
+                {ticket.createdBy?.email && (
+                  <span className="mt-1 block text-xs text-slate-500">{ticket.createdBy.email}</span>
+                )}
+              </td>
+            )}
             <td className="px-4 py-4 text-sm text-slate-600">{ticket.category}</td>
             <td className="px-4 py-4"><PriorityBadge priority={ticket.priority} /></td>
             <td className="px-4 py-4"><StatusBadge status={ticket.status} /></td>

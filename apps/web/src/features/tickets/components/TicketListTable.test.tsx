@@ -43,4 +43,28 @@ describe("TicketListTable", () => {
       "/agent/tickets/42",
     );
   });
+
+  it("shows the customer column only when requested by the caller", () => {
+    const ticketWithCustomer: Ticket = {
+      ...ticket,
+      createdBy: { id: 7, name: "Alex Customer", email: "alex@example.com" },
+    };
+
+    render(
+      <MemoryRouter>
+        <TicketListTable
+          ariaLabel="Agent assigned tickets"
+          dateLabel="Updated"
+          dateValueForTicket={(item) => item.updatedAt}
+          hrefForTicket={(item) => `/agent/tickets/${item.id}`}
+          showCustomer
+          tickets={[ticketWithCustomer]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Customer" })).toBeInTheDocument();
+    expect(screen.getByText("Alex Customer")).toBeInTheDocument();
+    expect(screen.getByText("alex@example.com")).toBeInTheDocument();
+  });
 });

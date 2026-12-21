@@ -4,7 +4,12 @@ import { env } from "../config/env.js";
 import { HttpError } from "../http/errors.js";
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+  adapter: new PrismaPg({
+    connectionString: env.DATABASE_URL,
+    ssl: {
+      rejectUnauthorized: false,
+    },
+  }),
 });
 
 export function findUserByEmail(email: string) {
@@ -93,4 +98,25 @@ export async function updateAgentPasswordHash(input: {
 
 export async function disconnectUserDatabase(): Promise<void> {
   await prisma.$disconnect();
+}
+export function createAgent(input: {
+  name: string;
+  email: string;
+  passwordHash: string;
+}) {
+  return prisma.user.create({
+    data: {
+      name: input.name,
+      email: input.email,
+      passwordHash: input.passwordHash,
+      role: "AGENT",
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+    },
+  });
 }

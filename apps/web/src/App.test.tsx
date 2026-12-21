@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "./lib/api-client";
@@ -371,6 +371,33 @@ describe("SupportDesk frontend foundation", () => {
     render(<App />);
     expect(await screen.findByRole("link", { name: "View assigned ticket #88: Assigned request" })).toHaveAttribute("href", "/agent/tickets/88");
     expect(screen.getByRole("img", { name: "Ticket status distribution, 1 tickets" })).toBeInTheDocument();
+  });
+
+  it("shows agent queue statistics, customer details, and searches the complete assigned list", async () => {
+    const user = userEvent.setup();
+    setStoredSession(Math.floor(Date.now() / 1000) + 3600, "AGENT");
+    window.history.replaceState(null, "", "/agent/dashboard");
+    mockedListTickets.mockResolvedValue([
+      {
+        id: 88, title: "Assigned request", description: "Help needed", category: "Account", status: "OPEN", priority: "P2", assigneeId: 7, slaDueAt: null, createdById: 2, createdBy: { id: 2, name: "Alex Customer", email: "alex@example.com" }, createdAt: null, updatedAt: null,
+      },
+      {
+        id: 89, title: "Waiting request", description: "Reply requested", category: "Billing", status: "WAITING_ON_CUSTOMER", priority: "P1", assigneeId: 7, slaDueAt: null, createdById: 3, createdBy: { id: 3, name: "Taylor Customer", email: "taylor@example.com" }, createdAt: null, updatedAt: null,
+      },
+    ]);
+
+    render(<App />);
+
+    expect(await screen.findByRole("link", { name: "View assigned ticket #88: Assigned request" })).toBeInTheDocument();
+    expect(screen.getByText("Taylor Customer · taylor@example.com")).toBeInTheDocument();
+    expect(within(screen.getByText("Assigned tickets", { selector: "p" }).parentElement!).getByText("2")).toBeInTheDocument();
+    expect(within(screen.getByText("Waiting for customer").parentElement!).getByText("1")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View assigned ticket #89: Waiting request" })).toBeInTheDocument();
+
+    await user.type(screen.getByRole("searchbox", { name: "Search assigned tickets" }), "taylor@example.com");
+
+    expect(screen.queryByRole("link", { name: "View assigned ticket #88: Assigned request" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View assigned ticket #89: Waiting request" })).toBeInTheDocument();
   });
 
   it("shows admin ticket metrics and customer and agent management lists", async () => {
