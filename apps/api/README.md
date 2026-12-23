@@ -204,3 +204,119 @@ Postman files committed to source control.
 
 The API tests do not alter schema or migration files. No database migration is
 run automatically.
+
+Task 4 & 5: SupportDesk Ticket Notification Automation using n8n
+
+1. Project Overview
+
+This project implements an automated SupportDesk ticket notification workflow using n8n. It receives ticket details through a webhook, validates the ticket information, checks ticket priority, and generates appropriate notification responses.
+
+2. Tools and Technologies
+
+- n8n
+- Docker
+- Postman
+- HTTP Request Node
+- Webhook Node
+- Edit Fields Node
+- IF Node
+- Respond to Webhook Node
+
+3. Environment Setup
+
+- Installed Docker Desktop.
+- Pulled the n8n Docker image.
+- Created and started the n8n container.
+- Accessed n8n locally using "http://localhost:5678".
+- Created a new workflow named "SupportDesk Ticket Notification".
+
+4. Workflow Implementation
+
+Step 1: Webhook Integration
+
+- Created a POST webhook.
+- Configured the webhook path as "ticket-notification".
+- Used Postman to send simulated ticket-created events.
+
+Step 2: Ticket Data Processing
+Used the Edit Fields node to process:
+
+- Ticket ID
+- Ticket Title
+- Priority
+
+Step 3: Ticket Validation
+Validated the following required fields:
+
+- ticketId
+- title
+- priority
+
+Invalid or missing fields are routed to an error response.
+
+Step 4: Priority-Based Routing
+
+- P1: Urgent Alert
+- P2: Urgent Alert
+- P3: Standard Alert
+- P4: Standard Alert
+
+Step 5: Notification Responses
+
+Urgent Alert:
+"High Priority Ticket - Immediate Attention Required"
+
+Standard Alert:
+"Normal Priority Ticket - Standard Support Queue"
+
+5. Downstream Failure Handling
+
+- Added an HTTP Request node to simulate a downstream service failure.
+- Used the endpoint "https://httpbin.org/status/500".
+- Configured error handling using Continue (using error output).
+- Connected the error output to Downstream Failure Response.
+- Returned the following message:
+
+"Downstream notification failed"
+
+6. Testing and Validation
+
+The workflow was tested using Postman with the following scenarios:
+
+Test Case| Input / Scenario| Expected Result
+1| Priority P1| Urgent Alert
+2| Priority P2| Urgent Alert
+3| Priority P3| Standard Alert
+4| Priority P4| Standard Alert
+5| Invalid ticket payload| Error response
+6| Downstream HTTP 500 failure| Downstream failure response
+
+7. Sample Test Payload
+
+{
+  "ticketId": "TKT101",
+  "title": "Login issue",
+  "priority": "P1"
+}
+
+8. Error Handling
+
+- Missing ticket information is handled through validation.
+- Invalid payloads return an error response.
+- Downstream HTTP failures are handled through the error output.
+- Respond to Webhook nodes return the appropriate response to Postman.
+
+9. Workflow Export
+
+Exported the completed workflow in n8n JSON format for backup and reuse.
+
+10. Limitations
+
+- The ticket-created event is simulated using Postman.
+- No external email, SMS, or Slack notification provider is connected.
+- The HTTP 500 endpoint is used to simulate downstream service failure.
+- Webhook authentication is not enabled in this local testing workflow. Production deployment requires proper authentication and secure credential management.
+
+11. Conclusion
+
+Successfully implemented and tested a SupportDesk ticket notification automation workflow using n8n. The workflow supports ticket validation, priority-based routing, success responses, and downstream failure handling.
