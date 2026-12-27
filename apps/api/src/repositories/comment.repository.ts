@@ -12,7 +12,7 @@ export async function findComments(ticketId: number, viewerRole: "CUSTOMER" | "A
     where: {
       ticketId,
       ...(viewerRole === "CUSTOMER"
-        ? { visibility: "PUBLIC", author: { role: "AGENT" } }
+        ? { visibility: "PUBLIC" }
         : viewerRole === "ADMIN"
           ? { author: { role: { not: "ADMIN" } } }
           : {}),

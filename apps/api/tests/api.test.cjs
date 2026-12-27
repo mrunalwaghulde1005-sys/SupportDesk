@@ -12,6 +12,14 @@ const mockUserRepository = {
   findUserById: jest.fn(),
   createUser: jest.fn(),
   findUsersByRole: jest.fn(),
+  createPasswordResetToken: jest.fn(),
+  deletePasswordResetToken: jest.fn(),
+  consumePasswordResetToken: jest.fn(),
+};
+
+const mockPasswordResetEmail = {
+  assertPasswordResetEmailConfigured: jest.fn(),
+  sendPasswordResetEmail: jest.fn(),
 };
 
 const mockCommentRepository = {
@@ -22,6 +30,7 @@ const mockCommentRepository = {
 jest.mock("../src/repositories/ticket.repository.js", () => mockRepository);
 jest.mock("../src/repositories/user.repository.js", () => mockUserRepository);
 jest.mock("../src/repositories/comment.repository.js", () => mockCommentRepository);
+jest.mock("../src/services/password-reset-email.service.js", () => mockPasswordResetEmail);
 
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
@@ -366,9 +375,13 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
     expect(response.body.data).toEqual(ticket);
   });
 
-  test("returns safe standard errors for database failures and malformed JSON", async () => {
-    mockRepository.findTickets.mockRejectedValue(
+  test("returns safe standard errors and logs request-correlated database error codes", async () => {
+    const databaseFailure = Object.assign(
       new Error("sensitive database failure"),
+      { code: "P2022" },
+    );
+    mockRepository.findTickets.mockRejectedValue(
+      databaseFailure,
     );
 
     const databaseError = await withToken(
@@ -387,6 +400,9 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
     expect(JSON.stringify(databaseError.body)).not.toContain(
       "sensitive database failure",
     );
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('"errorCode":"P2022"'),
+    );
 
     const malformed = await withToken(
       request(app)
@@ -399,32 +415,59 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
     expect(malformed.body.data).toBeNull();
   });
 
-  test("rejects customer comment creation, even on an owned ticket", async () => {
+  test("allows customers to add public comments to tickets they own", async () => {
     mockRepository.findTicketById.mockResolvedValue(ticket);
-    const response = await withToken(request(app).post("/tickets/7/comments").send({ body: "Please help", authorId: 99 }), customer).expect(400);
-    expect(response.body.error.code).toBe("VALIDATION_ERROR");
-    const denied = await withToken(request(app).post("/tickets/7/comments").send({ body: "Please help" }), customer).expect(403);
-    expect(denied.body.error.code).toBe("FORBIDDEN");
-    expect(mockCommentRepository.createComment).not.toHaveBeenCalled();
+    mockCommentRepository.createComment.mockResolvedValue({
+      id: 8,
+      body: "Please help",
+      visibility: "PUBLIC",
+    });
+
+    const response = await withToken(
+      request(app).post("/tickets/7/comments").send({
+        body: "Please help",
+        visibility: "INTERNAL",
+      }),
+      customer,
+    ).expect(201);
+
+    expect(response.body.data.visibility).toBe("PUBLIC");
+    expect(mockCommentRepository.createComment).toHaveBeenCalledWith(7, customer.id, {
+      body: "Please help",
+      visibility: "PUBLIC",
+    });
+
+    const spoofed = await withToken(
+      request(app).post("/tickets/7/comments").send({ body: "Bad author", authorId: 99 }),
+      customer,
+    ).expect(400);
+    expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
   });
 
-  test("returns only PUBLIC Agent comments to customers", async () => {
+  test("returns only public comments to customers", async () => {
     mockRepository.findTicketById.mockResolvedValue(ticket);
-    mockCommentRepository.findComments.mockResolvedValue([{ id: 1, visibility: "PUBLIC", body: "Agent update", author: { id: agent.id, name: agent.name } }]);
+    mockCommentRepository.findComments.mockResolvedValue([
+      { id: 1, visibility: "PUBLIC", body: "Customer follow-up", author: { id: customer.id, name: customer.name } },
+      { id: 2, visibility: "PUBLIC", body: "Agent update", author: { id: agent.id, name: agent.name } },
+    ]);
     const response = await withToken(request(app).get("/tickets/7/comments"), customer).expect(200);
     expectEnvelope(response);
-    expect(response.body.data).toEqual([{ id: 1, visibility: "PUBLIC", body: "Agent update", author: { id: agent.id, name: agent.name } }]);
+    expect(response.body.data.map((comment) => comment.body)).toEqual([
+      "Customer follow-up",
+      "Agent update",
+    ]);
     expect(mockCommentRepository.findComments).toHaveBeenCalledWith(7, "CUSTOMER");
   });
 
-  test("rejects customer comment creation and access to another customer's comments", async () => {
+  test("denies customer comments and reads on another customer's ticket", async () => {
     mockRepository.findTicketById.mockResolvedValue(ticket);
-    const createDenied = await withToken(request(app).post("/tickets/7/comments").send({ body: "Private", visibility: "INTERNAL" }), customer).expect(403);
-    expect(createDenied.body.error.code).toBe("FORBIDDEN");
     mockRepository.findTicketById.mockResolvedValue({ ...ticket, createdById: 88 });
     const denied = await withToken(request(app).get("/tickets/7/comments"), customer).expect(403);
     expect(denied.body.error.code).toBe("FORBIDDEN");
-    const createDeniedForOtherTicket = await withToken(request(app).post("/tickets/7/comments").send({ body: "Private" }), customer).expect(403);
+    const createDeniedForOtherTicket = await withToken(
+      request(app).post("/tickets/7/comments").send({ body: "Private" }),
+      customer,
+    ).expect(403);
     expect(createDeniedForOtherTicket.body.error.code).toBe("FORBIDDEN");
     expect(mockCommentRepository.findComments).not.toHaveBeenCalled();
     expect(mockCommentRepository.createComment).not.toHaveBeenCalled();
@@ -493,7 +536,7 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
     mockCommentRepository.findComments.mockImplementation(async (_ticketId, viewerRole) =>
       workflowComments.filter((comment) =>
         viewerRole === "CUSTOMER"
-          ? comment.visibility === "PUBLIC" && comment.author.role === "AGENT"
+          ? comment.visibility === "PUBLIC"
           : viewerRole === "ADMIN"
             ? comment.author.role !== "ADMIN"
             : true,
@@ -509,7 +552,11 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
     mockUserRepository.findUserById.mockImplementation(async (id) => id === agent.id ? agent : admin);
     await assignmentRequest.expect(200);
 
-    await withToken(request(app).post("/tickets/7/comments").send({ body: "Customer attempted update" }), customer).expect(403);
+    const customerReply = await withToken(
+      request(app).post("/tickets/7/comments").send({ body: "Customer follow-up" }),
+      customer,
+    ).expect(201);
+    expect(customerReply.body.data.visibility).toBe("PUBLIC");
     const agentTicket = await withToken(request(app).get("/tickets/7"), agent).expect(200);
     expect(agentTicket.body.data.assigneeId).toBe(agent.id);
     const agentComments = await withToken(request(app).get("/tickets/7/comments"), agent).expect(200);
@@ -532,16 +579,17 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
     expect(agentSpoofedInternal.body.data.visibility).toBe("PUBLIC");
     const customerComments = await withToken(request(app).get("/tickets/7/comments"), customer).expect(200);
     expect(customerComments.body.data.map((comment) => comment.body)).toEqual([
+      "Existing customer public update",
+      "Customer follow-up",
       "Agent public update",
       "Agent internal update",
     ]);
     expect(JSON.stringify(customerComments.body)).not.toContain("Admin internal update");
     expect(JSON.stringify(customerComments.body)).not.toContain("Admin public update");
-    expect(JSON.stringify(customerComments.body)).not.toContain("Existing customer public update");
-    expect(customerComments.body.data.every((comment) => comment.author.role === "AGENT")).toBe(true);
+    expect(customerComments.body.data.every((comment) => comment.visibility === "PUBLIC")).toBe(true);
 
     const adminComments = await withToken(request(app).get("/tickets/7/comments"), admin).expect(200);
-    expect(adminComments.body.data).toHaveLength(3);
+    expect(adminComments.body.data).toHaveLength(4);
     expect(JSON.stringify(adminComments.body)).not.toContain("Admin internal update");
     expect(JSON.stringify(adminComments.body)).not.toContain("Admin public update");
 
@@ -750,5 +798,88 @@ expect(spoofed.body.error.code).toBe("VALIDATION_ERROR");
       env.GEMINI_API_KEY = originalKey;
       global.fetch = originalFetch;
     }
+  });
+
+  test("requests a password reset without revealing whether an account exists", async () => {
+    mockUserRepository.findUserByEmail
+      .mockResolvedValueOnce({
+        id: 8,
+        email: "customer@example.com",
+        passwordHash: "existing-hash",
+      })
+      .mockResolvedValueOnce(null);
+    mockPasswordResetEmail.sendPasswordResetEmail.mockResolvedValue();
+
+    const found = await request(app)
+      .post("/auth/forgot-password")
+      .send({ email: "customer@example.com" })
+      .expect(200);
+    const missing = await request(app)
+      .post("/auth/forgot-password")
+      .send({ email: "unknown@example.com" })
+      .expect(200);
+
+    expectEnvelope(found);
+    expect(found.body.data).toEqual(missing.body.data);
+    expect(found.body.data.message).toMatch(/If an account exists/);
+    expect(mockUserRepository.createPasswordResetToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 8,
+        tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+        expiresAt: expect.any(Date),
+      }),
+    );
+    expect(mockPasswordResetEmail.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
+    expect(mockPasswordResetEmail.sendPasswordResetEmail.mock.calls[0][0]).toBe(
+      "customer@example.com",
+    );
+    expect(mockPasswordResetEmail.sendPasswordResetEmail.mock.calls[0][1]).toContain(
+      "/reset-password?token=",
+    );
+  });
+
+  test("removes an unusable reset token when email delivery fails", async () => {
+    mockUserRepository.findUserByEmail.mockResolvedValue({
+      id: 8,
+      email: "customer@example.com",
+      passwordHash: "existing-hash",
+    });
+    mockPasswordResetEmail.sendPasswordResetEmail.mockRejectedValue(
+      new HttpError(503, "EMAIL_DELIVERY_UNAVAILABLE", "Email delivery failed."),
+    );
+
+    const response = await request(app)
+      .post("/auth/forgot-password")
+      .send({ email: "customer@example.com" })
+      .expect(503);
+
+    expect(response.body.error.code).toBe("EMAIL_DELIVERY_UNAVAILABLE");
+    expect(mockUserRepository.deletePasswordResetToken).toHaveBeenCalledWith(
+      mockUserRepository.createPasswordResetToken.mock.calls[0][0].tokenHash,
+    );
+  });
+
+  test("resets passwords only with a valid one-time token", async () => {
+    const token = "single-use-reset-token";
+    mockUserRepository.consumePasswordResetToken.mockResolvedValue(true);
+
+    const response = await request(app)
+      .post("/auth/reset-password")
+      .send({ token, password: "new-secure-password" })
+      .expect(200);
+
+    expect(response.body.data.message).toBe("Your password has been reset.");
+    const consumedToken = mockUserRepository.consumePasswordResetToken.mock.calls[0][0];
+    expect(consumedToken.tokenHash).not.toBe(token);
+    expect(consumedToken.passwordHash).not.toBe("new-secure-password");
+    expect(consumedToken.passwordHash).toMatch(/^\$2[aby]\$/);
+    expect(consumedToken.now).toEqual(expect.any(Date));
+
+    mockUserRepository.consumePasswordResetToken.mockResolvedValue(false);
+    const invalid = await request(app)
+      .post("/auth/reset-password")
+      .send({ token, password: "new-secure-password" })
+      .expect(400);
+    expect(invalid.body.error.code).toBe("INVALID_OR_EXPIRED_RESET_TOKEN");
   });
 });

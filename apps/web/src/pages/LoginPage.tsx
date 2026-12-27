@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiClientError } from "../lib/api-client";
 import { useAuthentication } from "../features/auth/auth-context";
 import type { LoginCredentials } from "../features/auth/api/auth-api";
@@ -29,6 +29,7 @@ function getErrorMessage(error: Error): string {
 export default function LoginPage(): ReactElement {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { session, isAuthenticated, isLoggingIn, login, loginError } =
     useAuthentication();
   const {
@@ -94,6 +95,11 @@ export default function LoginPage(): ReactElement {
             <p className="mt-3 text-sm leading-6 text-slate-600">
               Enter the email and password associated with your account.
             </p>
+            {searchParams.get("passwordReset") === "success" && (
+              <p className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
+                Your password has been reset. Sign in with your new password.
+              </p>
+            )}
 
             <form
               className="mt-8 space-y-5"
@@ -180,6 +186,14 @@ export default function LoginPage(): ReactElement {
                     {errors.password.message}
                   </p>
                 )}
+                <div className="mt-2 flex justify-end">
+                  <Link
+                    className="text-sm font-semibold text-indigo-700 hover:underline"
+                    to="/forgot-password"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
               </div>
 
               {loginError && (

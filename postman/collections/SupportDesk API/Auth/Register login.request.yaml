@@ -1,15 +1,43 @@
 $kind: http-request
-url: http://localhost:3000/auth/register
+url: https://supportdesk-y40v.onrender.com/auth/register
 method: POST
 body:
   type: json
   content: "{\r
 
-    \  \"name\": \"mrunal\",\r
+    \  \"name\": \"riyan\",\r
 
-    \  \"email\": \"Rekha@gmail.com\",\r
+    \  \"email\": \"riyan@gmail.com\",\r
 
-    \  \"password\": \"mrunn@12345678\"\r
+    \  \"password\": \"riyan@12345\"\r
 
     }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Register API status is successful\", function () {\r
+
+      \    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Register response is valid JSON\", function () {\r
+
+      \    pm.response.to.be.json;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Register response has success data\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \    pm.expect(response.error).to.be.null;\r
+
+      \    pm.expect(response.data).to.exist;\r
+
+      });"
+    language: text/javascript
 order: 2837

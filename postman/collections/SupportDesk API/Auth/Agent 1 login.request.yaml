@@ -1,45 +1,35 @@
 $kind: http-request
-url: http://localhost:3000/auth/login
+url: https://supportdesk-y40v.onrender.com/auth/register
 method: POST
+headers:
+  Content-Type: application/json
 body:
   type: json
-  content: "{\r
+  content: "{\"name\":\"Agent 8\",\r
 
-    \  \"email\": \"agent1@demo.local\",\r
+    \"email\":\"agent8@demo.local\",\r
 
-    \  \"password\": \"Agent1@12345678\"\r
+    \"password\":\"Agent8@12345678\"\r
 
     }"
 auth:
   type: noauth
 scripts:
   - type: afterResponse
-    code: "pm.test(\"Agent login successful\", function () {\r
+    code: |-
+      pm.test("Agent login validation error", function () {
+          pm.response.to.have.status(400);
+      });
 
-      \    pm.response.to.have.status(200);\r
+      const response = pm.response.json();
+      const token = response.data?.token ?? response.token;
 
-      });\r
+      pm.test("Agent JWT token not received on error", function () {
+          pm.expect(token).to.be.undefined;
+      });
 
-      \r
-
-      const response = pm.response.json();\r
-
-      const token = response.data?.token ?? response.token;\r
-
-      \r
-
-      pm.test(\"Agent JWT token received\", function () {\r
-
-      \    pm.expect(token).to.be.a(\"string\").and.not.empty;\r
-
-      });\r
-
-      \r
-
-      if (token) {\r
-
-      \    pm.environment.set(\"agentToken\", token);\r
-
-      }"
+      if (token) {
+          pm.environment.set("agentToken", token);
+      }
     language: text/javascript
 order: 3837

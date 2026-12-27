@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:3000/auth/login
+url: https://supportdesk-y40v.onrender.com/auth/register
 method: POST
 headers:
   Content-Type: application/json
@@ -7,11 +7,14 @@ body:
   type: json
   content: |-
     {
-      "email": "mrunalwaghulde1005@gmail.com",
-      "password": "Mrunal@123"
+      "name": "Mrunal",
+      "email": "mrunalwaghulde5@gmail.com",
+      "password": "Mrunal@12345678"
     }
 auth:
-  type: noauth
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
 scripts:
   - type: afterResponse
     code: "pm.test(\"Login successful\", function () {\r

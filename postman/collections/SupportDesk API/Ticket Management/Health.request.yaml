@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:3000/health
+url: https://supportdesk-y40v.onrender.com/health
 method: GET
 headers:
   Accept: application/json

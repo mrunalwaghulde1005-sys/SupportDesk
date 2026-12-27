@@ -37,9 +37,10 @@ npm run dev
 ```
 
 Vite listens on all interfaces for device testing and proxies `/auth`,
-`/tickets`, `/api/admin`, and `/health` to `http://localhost:3000`. Forward port `5173` for
-Vite development, or open its local URL on the PC. The backend still runs on
-port `3000` during this two-process development setup.
+`/tickets`, `/api/admin`, and `/health` to `http://localhost:3000` by default.
+To use another API port, set `VITE_API_PROXY_TARGET` before starting Vite. Forward port `5173` for
+Vite development, or open its local URL on the PC. The API uses port `3000` by
+default during this two-process development setup.
 
 ## Single-port production server
 
@@ -86,6 +87,14 @@ defaults to `3000`. The API validates these values at startup. The database
 must already be running and migrated; the API does not run migrations or reset
 data.
 
+Self-service password reset requires a Resend API key in `RESEND_API_KEY` and
+a verified sender address in `PASSWORD_RESET_FROM_EMAIL`. `CORS_ORIGIN` must
+be the frontend origin because reset links are sent to that site. Apply the
+password reset token migration before deploying the API by running
+`npx prisma migrate deploy --config prisma7.config.ts` from `apps/api`. For
+Docker Compose, set the Resend values in the root `.env`; when running the API
+directly, set them in `apps/api/.env`.
+
 ## API responses
 
 Successful responses use `{ "data": ..., "error": null, "meta": ... }`. Errors
@@ -100,6 +109,8 @@ excludes request bodies and credentials.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Liveness check |
+| POST | `/auth/forgot-password` | Send a one-hour password reset link when the email belongs to an account |
+| POST | `/auth/reset-password` | Set a new password with a valid one-time reset token |
 | GET | `/tickets?page=1&limit=20&status=OPEN&priority=P1` | List/filter tickets |
 | POST | `/tickets` | Create a ticket |
 | GET | `/tickets/:id` | Read a ticket |

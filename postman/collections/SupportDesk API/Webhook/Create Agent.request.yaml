@@ -1,0 +1,19 @@
+$kind: http-request
+url: https://supportdesk-y40v.onrender.com/api/admin/agents
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Test Agent\",\r
+
+    \  \"email\": \"agent.test@example.com\",\r
+
+    \  \"password\": \"TestAgent@123\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_145u}}"
+order: 5000

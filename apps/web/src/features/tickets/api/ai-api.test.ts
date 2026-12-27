@@ -23,10 +23,12 @@ describe("ticketAiApi", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 
   it("reads a split SSE stream, forwards deltas, and sends the session token", async () => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://api.example.com/");
     const text = 'data: {"delta":"Hello"}\r\n\r\ndata: {"delta":" there"}\r\n\r\ndata: [DONE]\r\n\r\n';
     const response = streamingResponse([text.slice(0, 17), text.slice(17, 44), text.slice(44)]);
     vi.mocked(fetch).mockResolvedValue(response);
@@ -35,7 +37,7 @@ describe("ticketAiApi", () => {
     await ticketAiApi.suggestReply(7, "session-jwt", (delta) => deltas.push(delta));
 
     expect(deltas.join("")).toBe("Hello there");
-    expect(fetch).toHaveBeenCalledWith("/tickets/7/ai/suggest-reply", {
+    expect(fetch).toHaveBeenCalledWith("https://api.example.com/tickets/7/ai/suggest-reply", {
       method: "POST",
       headers: { Accept: "text/event-stream", Authorization: "Bearer session-jwt" },
       signal: undefined,

@@ -1,0 +1,11 @@
+$kind: http-request
+url: https://supportdesk-y40v.onrender.com/api/admin/tickets?page=1&limit=100
+method: GET
+queryParams:
+  page: "1"
+  limit: "100"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_145u}}"
+order: 3000

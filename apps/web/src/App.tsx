@@ -8,6 +8,8 @@ import { dashboardPath } from "./lib/role-routes";
 import DashboardPage from "./pages/DashboardPage";
 import TicketsPage from "./pages/TicketsPage";
 import LoginPage from "./pages/LoginPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import RegisterPage from "./pages/RegisterPage";
 import CreateTicketPage from "./pages/CreateTicketPage";
 import TicketDetailsPage from "./pages/TicketDetailsPage";
@@ -89,6 +91,8 @@ function ApplicationRoutes(): ReactElement {
         }
         path="/login"
       />
+      <Route element={<ForgotPasswordPage />} path="/forgot-password" />
+      <Route element={<ResetPasswordPage />} path="/reset-password" />
       <Route element={<RegisterPage />} path="/register" />
       <Route element={<ProtectedRoutes />} path="/*" />
     </Routes>

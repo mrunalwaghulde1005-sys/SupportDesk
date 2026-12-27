@@ -1,0 +1,10 @@
+$kind: http-request
+url: https://supportdesk-y40v.onrender.com/api/admin/users?role=AGENT
+method: GET
+queryParams:
+  role: AGENT
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_145u}}"
+order: 6000

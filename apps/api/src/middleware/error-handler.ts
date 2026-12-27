@@ -15,6 +15,20 @@ function isMalformedJsonError(
   );
 }
 
+function getErrorCode(error: unknown): string | null {
+  if (
+    typeof error !== "object" ||
+    error === null ||
+    !("code" in error) ||
+    typeof error.code !== "string" ||
+    !/^[A-Z0-9_]{1,32}$/.test(error.code)
+  ) {
+    return null;
+  }
+
+  return error.code;
+}
+
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
   req,
@@ -52,6 +66,7 @@ export const errorHandler: ErrorRequestHandler = (
       event: "request_error",
       requestId,
       errorType: error instanceof Error ? error.name : "UnknownError",
+      errorCode: getErrorCode(error),
     }),
   );
   sendError(

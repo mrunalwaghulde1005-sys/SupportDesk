@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:5678/webhook/ticket-notification
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"ticketId\": \"TKT002\",\r
+
+    \  \"customerName\": \"Rahul\",\r
+
+    \  \"issue\": \"Payment Problem\",\r
+
+    \  \"priority\": \"High\",\r
+
+    \  \"status\": \"Open\"\r
+
+    }"
+order: 9000

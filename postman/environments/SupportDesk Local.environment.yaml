@@ -12,3 +12,5 @@ values:
     secret: true
   - key: adminToken
     secret: true
+  - key: ''
+    value: ''

@@ -4,7 +4,8 @@ import { defineConfig } from "vitest/config";
 import { resolve } from "node:path";
 
 export default defineConfig(() => {
-  const apiProxyTarget = "http://localhost:3000";
+  const apiProxyTarget =
+    process.env.VITE_API_PROXY_TARGET ?? "http://localhost:3000";
   return {
     plugins: [react(), tailwindcss()],
     server: {

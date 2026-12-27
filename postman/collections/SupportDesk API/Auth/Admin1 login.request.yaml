@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:3000/auth/login
+url: https://supportdesk-y40v.onrender.com/auth/register
 method: POST
 headers:
   Content-Type: application/json
@@ -7,15 +7,17 @@ body:
   type: json
   content: "{\r
 
-    \  \"email\": \"Ram@gmail.com\",\r
+    \  \"name\": \"prem\",\r
 
-    \  \"password\": \"ram@12345678\"\r
+    \  \"email\": \"prem@gmail.com\",\r
+
+    \  \"password\": \"prem@12345678\"\r
 
     }"
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0fac}}"
+    token: "{{adminToken}}"
 scripts:
   - type: afterResponse
     code: "pm.test(\"Admin login successful\", function () {\r

@@ -3,20 +3,35 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "./lib/api-client";
 import App from "./App";
-import { login } from "./features/auth/api/auth-api";
+import {
+  login,
+  requestPasswordReset,
+  resetPassword,
+} from "./features/auth/api/auth-api";
 import { ticketApi } from "./features/tickets/api/tickets-api";
 import { adminApi } from "./features/tickets/api/tickets-api";
+import { commentApi } from "./features/tickets/api/comments-api";
 
 vi.mock("./features/auth/api/auth-api", () => ({
   login: vi.fn(),
   register: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  resetPassword: vi.fn(),
 }));
 vi.mock("./features/tickets/api/tickets-api", () => ({
   ticketApi: { list: vi.fn().mockResolvedValue([]), listPage: vi.fn().mockResolvedValue({ data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } }), listAll: vi.fn().mockResolvedValue([]), get: vi.fn().mockResolvedValue({ id: 42, title: "Created ticket", description: "Details", category: "Account", status: "OPEN", priority: "P3", assigneeId: null, slaDueAt: null, createdById: 7, createdAt: null, updatedAt: null }), create: vi.fn(), update: vi.fn(), updateAgentTicket: vi.fn() },
   adminApi: { listTickets: vi.fn().mockResolvedValue([]), listUsers: vi.fn().mockResolvedValue([]), assignTicket: vi.fn(), updateTicketFields: vi.fn() },
 }));
+vi.mock("./features/tickets/api/comments-api", () => ({
+  commentApi: {
+    list: vi.fn().mockResolvedValue([]),
+    create: vi.fn(),
+  },
+}));
 
 const mockedLogin = vi.mocked(login);
+const mockedRequestPasswordReset = vi.mocked(requestPasswordReset);
+const mockedResetPassword = vi.mocked(resetPassword);
 const mockedListTickets = vi.mocked(ticketApi.list);
 const mockedTicketPage = vi.mocked(ticketApi.listPage);
 const mockedListAllTickets = vi.mocked(ticketApi.listAll);
@@ -25,6 +40,8 @@ const mockedAdminTickets = vi.mocked(adminApi.listTickets);
 const mockedAdminUsers = vi.mocked(adminApi.listUsers);
 const mockedAssignTicket = vi.mocked(adminApi.assignTicket);
 const mockedUpdateAdminStatus = vi.mocked(adminApi.updateTicketFields);
+const mockedListComments = vi.mocked(commentApi.list);
+const mockedCreateComment = vi.mocked(commentApi.create);
 
 function createToken(expirationSeconds: number): string {
   const payload = btoa(JSON.stringify({ sub: "7", exp: expirationSeconds }))
@@ -59,6 +76,8 @@ describe("SupportDesk frontend foundation", () => {
     mockedListAllTickets.mockResolvedValue([]);
     mockedAdminTickets.mockResolvedValue([]);
     mockedAdminUsers.mockResolvedValue([]);
+    mockedListComments.mockResolvedValue([]);
+    mockedCreateComment.mockReset();
   });
 
   it("renders the accessible login form", () => {
@@ -70,6 +89,42 @@ describe("SupportDesk frontend foundation", () => {
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
     expect(screen.queryByLabelText("Role")).not.toBeInTheDocument();
+  });
+
+  it("requests a password reset from the forgot-password page", async () => {
+    const user = userEvent.setup();
+    mockedRequestPasswordReset.mockResolvedValue({
+      message: "If an account exists for that email, a reset link has been sent.",
+    });
+    render(<App />);
+
+    await user.click(screen.getByRole("link", { name: "Forgot password?" }));
+    await user.type(screen.getByLabelText("Email address"), "customer@example.com");
+    await user.click(screen.getByRole("button", { name: "Send reset link" }));
+
+    expect(mockedRequestPasswordReset).toHaveBeenCalledWith("customer@example.com");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "If an account exists for that email, a password reset link has been sent.",
+    );
+  });
+
+  it("submits a matching new password from the reset link", async () => {
+    const user = userEvent.setup();
+    mockedResetPassword.mockResolvedValue({ message: "Your password has been reset." });
+    window.history.replaceState(null, "", "/reset-password?token=single-use-token");
+    render(<App />);
+
+    await user.type(screen.getByLabelText("New password"), "new-secure-password");
+    await user.type(screen.getByLabelText("Confirm new password"), "new-secure-password");
+    await user.click(screen.getByRole("button", { name: "Reset password" }));
+
+    expect(mockedResetPassword).toHaveBeenCalledWith(
+      "single-use-token",
+      "new-secure-password",
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Your password has been reset.",
+    );
   });
 
   it("toggles password visibility without moving the Show button", async () => {
@@ -666,6 +721,35 @@ describe("SupportDesk frontend foundation", () => {
     expect(screen.queryByLabelText("Status")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Close ticket" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reopen" })).not.toBeInTheDocument();
+  });
+
+  it("lets a customer reply to their own ticket", async () => {
+    const user = userEvent.setup();
+    setStoredSession(Math.floor(Date.now() / 1000) + 3600);
+    window.history.replaceState(null, "", "/app/tickets/42");
+    mockedCreateComment.mockResolvedValue({
+      id: 8,
+      ticketId: 42,
+      authorId: 7,
+      body: "I can provide more details.",
+      visibility: "PUBLIC",
+      createdAt: new Date().toISOString(),
+      author: { id: 7, name: "Support Customer", role: "CUSTOMER" },
+    });
+
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Created ticket" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "View Comments" }));
+    await user.type(screen.getByLabelText("Add a comment"), "I can provide more details.");
+    await user.click(screen.getByRole("button", { name: "Post comment" }));
+
+    await waitFor(() => expect(mockedCreateComment).toHaveBeenCalledWith(
+      42,
+      { body: "I can provide more details." },
+      expect.any(String),
+    ));
+    expect(await screen.findByRole("status")).toHaveTextContent("Your comment was posted.");
   });
 
   it("clears an expired stored token and requires login", () => {

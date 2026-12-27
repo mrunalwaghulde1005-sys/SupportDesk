@@ -10,7 +10,7 @@ body:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_1c38}}"
+    token: "{{agentToken}}"
 settings:
   disabledSystemHeaders:
     - accept

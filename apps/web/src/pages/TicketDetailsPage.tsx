@@ -41,7 +41,7 @@ export default function TicketDetailsPage(): ReactElement {
       <p className="text-xs text-slate-500">Created {formatTicketDate(ticket.createdAt)} · Last updated {formatTicketDate(ticket.updatedAt)}</p>
       <div className="flex justify-end"><button disabled={update.isPending} className="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">{update.isPending ? "Saving…" : "Save changes"}</button></div>
     </form>
-    {session && <CommentThread ticketId={id} userId={session.user.id} token={session.token} canCreateComment={false} showVisibility={false} />}
+    {session && <CommentThread ticketId={id} userId={session.user.id} token={session.token} canCreateComment showVisibility={false} />}
     <Modal open={deleteOpen} onOpenChange={setDeleteOpen} title={`Delete ticket #${ticket.id}?`} description="This action cannot be undone. The ticket and its details will be removed." actions={<><Button variant="secondary" onClick={() => setDeleteOpen(false)}>Cancel</Button><Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>Delete ticket</Button></>}>
       <p className="text-sm text-slate-700">Are you sure you want to delete “{ticket.title}”?</p>
     </Modal>

@@ -47,9 +47,37 @@ type RequestOptions = Omit<RequestInit, "body"> & {
 
 let unauthorizedHandler: (() => void) | undefined;
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
-
 export function getApiUrl(path: string): string {
+  const configuredBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim();
+  const apiBaseUrl = configuredBaseUrl.replace(/\/+$/, "");
+
+  if (import.meta.env.PROD) {
+    let parsedBaseUrl: URL;
+
+    try {
+      parsedBaseUrl = new URL(apiBaseUrl);
+    } catch {
+      throw new ApiClientError(
+        "API_CONFIGURATION_ERROR",
+        "SupportDesk API must have a valid absolute URL in production.",
+        null,
+      );
+    }
+
+    if (
+      parsedBaseUrl.protocol !== "https:" ||
+      parsedBaseUrl.origin === window.location.origin ||
+      parsedBaseUrl.username.length > 0 ||
+      parsedBaseUrl.password.length > 0
+    ) {
+      throw new ApiClientError(
+        "API_CONFIGURATION_ERROR",
+        "SupportDesk API must use a separate HTTPS origin in production.",
+        null,
+      );
+    }
+  }
+
   return `${apiBaseUrl}${path}`;
 }
 

@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:3000/tickets
+url: https://supportdesk-y40v.onrender.com/tickets
 method: POST
 headers:
   Accept: application/json
@@ -7,7 +7,7 @@ headers:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0lrn}}"
+    token: "{{customerToken}}"
 body:
   type: json
   content: |-
@@ -24,7 +24,7 @@ scripts:
         pm.response.to.have.status(201);
       });
 
-      pm.test('response time is acceptable', function () { pm.expect(pm.response.responseTime).to.be.below(1000); });
+      pm.test('response time is acceptable', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });
 
       const body = pm.response.json();
       pm.test('standard response envelope', function () { pm.expect(body).to.have.all.keys('data', 'error', 'meta'); });

@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5678/webhook-test/ticket-notification
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"ticketId\": \"TKT101\",\r
+
+    \    \"title\": \"Login issue\",\r
+
+    \    \"priority\": \"P1\"\r
+
+    \r
+
+    }"
+order: 10000

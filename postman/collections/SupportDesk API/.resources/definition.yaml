@@ -285,3 +285,9 @@ variables:
         type: cloud
         secretId: a769c002-b07d-478b-b74a-423fbc0056d9
         vaultId: 0a6a60c5-21d0-41f6-825d-69b97fbb2609
+  - key: json_web_token_145u
+    secret: true
+    disabled: false
+  - key: json_web_token_0b18
+    secret: true
+    disabled: false

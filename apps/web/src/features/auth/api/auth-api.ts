@@ -9,6 +9,10 @@ export interface RegistrationDetails extends LoginCredentials {
   name: string;
 }
 
+export interface PasswordResetResponse {
+  message: string;
+}
+
 export type UserRole = "CUSTOMER" | "AGENT" | "ADMIN";
 
 export interface AuthUser {
@@ -64,4 +68,17 @@ export async function register(details: RegistrationDetails): Promise<AuthSessio
     throw new Error("The registration response did not match the expected format.");
   }
   return response;
+}
+
+export function requestPasswordReset(
+  email: string,
+): Promise<PasswordResetResponse> {
+  return apiClient.post("/auth/forgot-password", { email });
+}
+
+export function resetPassword(
+  token: string,
+  password: string,
+): Promise<PasswordResetResponse> {
+  return apiClient.post("/auth/reset-password", { token, password });
 }

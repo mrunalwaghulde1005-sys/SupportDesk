@@ -1,0 +1,45 @@
+$kind: http-request
+url: https://supportdesk-y40v.onrender.com/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"testuser@gmail.com\",\r
+
+    \  \"password\": \"TestUser@12345\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Login API status is successful\", function () {\r
+
+      \    pm.expect(pm.response.code).to.equal(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Login response is valid JSON\", function () {\r
+
+      \    pm.response.to.be.json;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Login response contains authentication data\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(response.error).to.be.null;\r
+
+      \    pm.expect(response.data).to.exist;\r
+
+      \    pm.expect(response.data.token).to.be.a(\"string\").and.not.empty;\r
+
+      });"
+    language: text/javascript
+order: 5837

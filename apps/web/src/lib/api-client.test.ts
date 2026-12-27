@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiClientError,
   apiClient,
+  getApiUrl,
   setUnauthorizedHandler,
 } from "./api-client";
 
@@ -21,6 +22,7 @@ describe("shared API client", () => {
   beforeEach(() => {
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
+    vi.unstubAllEnvs();
     setUnauthorizedHandler(() => undefined);
   });
 
@@ -55,6 +57,27 @@ describe("shared API client", () => {
           password: "password",
         }),
       }),
+    );
+  });
+
+  it("uses the configured API origin and rejects invalid production origins", () => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://api.example.com/");
+    expect(getApiUrl("/tickets")).toBe("https://api.example.com/tickets");
+
+    vi.stubEnv("VITE_API_BASE_URL", "");
+    vi.stubEnv("PROD", true);
+    expect(() => getApiUrl("/tickets")).toThrow(
+      expect.objectContaining({ code: "API_CONFIGURATION_ERROR" }),
+    );
+
+    vi.stubEnv("VITE_API_BASE_URL", window.location.origin);
+    expect(() => getApiUrl("/tickets")).toThrow(
+      expect.objectContaining({ code: "API_CONFIGURATION_ERROR" }),
+    );
+
+    vi.stubEnv("VITE_API_BASE_URL", "http://api.example.com");
+    expect(() => getApiUrl("/tickets")).toThrow(
+      expect.objectContaining({ code: "API_CONFIGURATION_ERROR" }),
     );
   });
 

@@ -156,7 +156,7 @@ describe("comment repository", () => {
     jest.clearAllMocks();
   });
 
-  test("limits customer-visible comments to public comments authored by agents", async () => {
+  test("limits customer-visible comments to public replies", async () => {
     mockPrisma.comment.findMany.mockResolvedValue([]);
 
     await commentRepository.findComments(7, "CUSTOMER");
@@ -165,7 +165,6 @@ describe("comment repository", () => {
       where: {
         ticketId: 7,
         visibility: "PUBLIC",
-        author: { role: "AGENT" },
       },
       include: { author: { select: { id: true, name: true, role: true } } },
     }));

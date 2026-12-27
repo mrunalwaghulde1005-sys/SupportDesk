@@ -28,10 +28,6 @@ export async function createComment(
   user: AuthenticatedUser,
 ) {
   await getAuthorizedTicket(ticketId, user);
-  if (user.role === "CUSTOMER") {
-    throw new HttpError(403, "FORBIDDEN", "Customers cannot add comments.");
-  }
-  // Admin notes are for the assigned agent; agent replies are customer-facing.
   const visibility = user.role === "ADMIN" ? "INTERNAL" : "PUBLIC";
   return commentRepository.createComment(ticketId, user.id, { ...input, visibility });
 }
