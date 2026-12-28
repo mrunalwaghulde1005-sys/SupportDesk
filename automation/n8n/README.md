@@ -1,0 +1,45 @@
+# 02 - Daily Digest (n8n)
+
+Fetches support tickets from the API, calculates KPIs, and appends one report row per day to Google Sheets.
+
+## Workflow
+Schedule Trigger -> HTTP Request (page 1) -> HTTP Request (page 2) -> Split Out -> Filter -> Aggregate -> Code (KPIs) -> Edit Fields (reportText) -> Google Sheets (Get rows) -> Code (dedupe check) -> Google Sheets (Append row)
+
+## Setup
+1. Import `02-daily-digest.json` into n8n (Workflows -> Import from File).
+2. Create the Google Sheets credential (see below) and select it on both Google Sheets nodes.
+3. Select the `Ticket Report` spreadsheet and the report sheet tab.
+4. Activate the workflow so the Schedule Trigger runs it daily.
+
+## Credential placeholders
+- Google Sheets OAuth2: create your own Client ID and Client Secret in Google Cloud Console. Enable Google Sheets API and Google Drive API. No secrets are stored in this repo; the exported JSON only contains the credential name/id.
+- Tickets API: base URL is set in the HTTP Request nodes. Add your own API key/header if your environment needs one.
+
+## KPI definitions
+- Total Tickets: all tickets fetched from both API pages.
+- Open: tickets with status open.
+- P1 / P2 / P3: tickets grouped by priority.
+- Unassigned: tickets with no assignee.
+- Category counts: tickets grouped by category (Account, Technical, Billing).
+- Oldest Ticket: ticket with the earliest created date.
+- runId: `daily-YYYY-MM-DD`, one per day, used for dedupe.
+
+## SQL verification
+Run against the tickets table and compare with the sheet row:
+`SELECT COUNT(*) AS total, SUM(status='open') AS open_count, SUM(priority='P1') AS p1, SUM(assignee IS NULL) AS unassigned FROM tickets;`
+
+## Schedule
+Runs once daily via the Schedule Trigger. Manual execution is also supported for testing.
+
+## Test results
+- Fetched 10 tickets from 2 API pages: Pass
+- Split Out created 10 items, Filter kept 10 / discarded 0: Pass
+- Aggregate combined tickets into 1 item: Pass
+- KPI Code node output verified (Total 10, Open 10, P1 3, P2 4, P3 3, Unassigned 3): Pass
+- Report row appended to Google Sheets: Pass
+- Dedupe: second run on the same day did not add a duplicate row: Pass
+
+## Known limitations
+- Only 2 API pages are fetched; more pages need extra HTTP nodes or a loop.
+- Dedupe depends on the runId column in the sheet; do not edit it manually.
+- n8n on localhost needs manually created OAuth credentials.
