@@ -1,0 +1,571 @@
+{
+  "name": "[SD] 02 Daily digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6c4e2bfb-f58d-4097-9232-f18dfe1ffdd5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://supportdesk-y40v.onrender.com/tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          },
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "limit",
+                    "value": "=5"
+                  },
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.meta.page >= $response.body.meta.totalPages }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a7985621-ce7f-479c-b668-472f2e3c50c1",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "WIDlXypjlZn9ecIG",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f5a73dd9-11b7-4788-8a7c-379d522ea2aa",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "96a23620-05f8-4e95-acf7-3d28f1026891",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4e2329ad-700a-4788-9550-d68d93eb0ed7",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "tickets",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "71933412-9e5f-40c6-bcbc-338add0ce3ae",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tickets = $input.first().json.tickets || [];\n\nconst countBy = (key) => tickets.reduce((acc, t) => {\n  const v = t[key] || 'Unknown';\n  acc[v] = (acc[v] || 0) + 1;\n  return acc;\n}, {});\n\nconst unassigned = tickets.filter(t => !t.assigneeId);\nconst p1 = tickets.filter(t => t.priority === 'P1');\n\nconst sorted = [...tickets].sort((a, b) =>\n  new Date(a.createdAt) - new Date(b.createdAt)\n);\n\nreturn [{\n  json: {\n    totalTickets: tickets.length,\n    byStatus: countBy('status'),\n    byPriority: countBy('priority'),\n    byCategory: countBy('category'),\n    unassignedCount: unassigned.length,\n    unassignedIds: unassigned.map(t => t.id).join('|'),\n    p1Count: p1.length,\n    p1Ids: p1.map(t => t.id).join('|'),\n    oldestTicket: sorted[0] ? {\n      id: sorted[0].id,\n      title: sorted[0].title,\n      createdAt: sorted[0].createdAt\n    } : null,\n    generatedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "ad311f08-21ac-4235-9ee7-b0bf737304ec",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2cbb6ac-ff4a-4249-9c42-148b3255566b",
+              "name": "reportText",
+              "value": "= {{ ['Ticket Report', 'Total Tickets: ' + $json.totalTickets, 'Open: ' + ($json.byStatus.OPEN || 0), 'P1: ' + ($json.byPriority.P1 || 0) + ' (IDs: ' + $json.p1Ids.replaceAll('|', ', ') + ')', 'P2: ' + ($json.byPriority.P2 || 0), 'P3: ' + ($json.byPriority.P3 || 0), 'Unassigned: ' + $json.unassignedCount + ' (IDs: ' + $json.unassignedIds.replaceAll('|', ', ') + ')', 'Account: ' + ($json.byCategory.Account || 0), 'Technical: ' + ($json.byCategory.Technical || 0), 'Billing: ' + ($json.byCategory.Billing || 0)].join('\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "5f119012-8af6-473e-bf16-79b1af1ac28b",
+              "name": "runId",
+              "value": "={{ 'daily-' + $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "50098846-7422-4417-9b4c-4bf7737789f4",
+              "name": "oldestTicketId",
+              "value": "={{ $json.oldestTicket.id }}",
+              "type": "number"
+            },
+            {
+              "id": "c642d2d6-aa6f-4da1-bf1e-174ea042b5bf",
+              "name": "oldestTicketAgeDays",
+              "value": "={{ Math.floor($now.diff(DateTime.fromISO($json.oldestTicket.createdAt), 'days').days) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "ee009e3d-2687-45b4-836b-62fad4125735",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1fz8cf7Mfp86_GhckyGaBC6LwBuMCVQrNjT421URmgtM",
+          "mode": "list",
+          "cachedResultName": "Ticket Report",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fz8cf7Mfp86_GhckyGaBC6LwBuMCVQrNjT421URmgtM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fz8cf7Mfp86_GhckyGaBC6LwBuMCVQrNjT421URmgtM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "generatedAt": "={{ $json.generatedAt }}",
+            "totalTickets": "={{ $json.totalTickets }}",
+            "p1": "={{ $json.byPriority.P1 }}",
+            "open": "={{ $json.byStatus.OPEN }}",
+            "p2": "={{ $json.byPriority.P2 }}",
+            "p3": "={{ $json.byPriority.P3 }}",
+            "unassigned": "={{ $json.unassignedCount }}",
+            "account": "={{ $json.byCategory.Account }}",
+            "technical": "={{ $json.byCategory.Technical }}",
+            "billing": "={{ $json.byCategory.Billing }}",
+            "unassignedIds": "={{ $json.unassignedIds }}",
+            "reportText": "={{ $json.reportText }}",
+            "oldestTicketAgeDays": "={{ $json.oldestTicketAgeDays }}",
+            "oldestTicketId": "={{ $json.oldestTicketId }}",
+            "runId": "={{ $json[\"runId\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "generatedAt",
+              "displayName": "generatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "totalTickets",
+              "displayName": "totalTickets",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "open",
+              "displayName": "open",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "p1",
+              "displayName": "p1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "p2",
+              "displayName": "p2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "p3",
+              "displayName": "p3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unassigned",
+              "displayName": "unassigned",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unassignedIds",
+              "displayName": "unassignedIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "account",
+              "displayName": "account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "technical",
+              "displayName": "technical",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "billing",
+              "displayName": "billing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reportText",
+              "displayName": "reportText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "runId",
+              "displayName": "runId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "oldestTicketId",
+              "displayName": "oldestTicketId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "oldestTicketAgeDays",
+              "displayName": "oldestTicketAgeDays",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "666aa644-766e-4b91-8c3a-58ba3d21b0b5",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ncAWmTTDJKkKckhR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fz8cf7Mfp86_GhckyGaBC6LwBuMCVQrNjT421URmgtM",
+          "mode": "list",
+          "cachedResultName": "Ticket Report",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fz8cf7Mfp86_GhckyGaBC6LwBuMCVQrNjT421URmgtM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fz8cf7Mfp86_GhckyGaBC6LwBuMCVQrNjT421URmgtM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "79a1cb8f-b396-4440-916e-307e68e3934d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ncAWmTTDJKkKckhR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $('Edit Fields').first().json;\nconst exists = $input.all().some(item => item.json.runId === report.runId);\nreturn exists ? [] : [{ json: report }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "07ccd925-9a0b-4aac-b4b9-82afe46fcfbe",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9732f5cf-db09-4d06-9481-6b4d80f6945f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e1432f199d6c9dbf7b322add4aa9a67d07d2cd57ebedf2cf158f07381ea42cbd"
+  },
+  "nodeGroups": [],
+  "id": "JfTyENcTMO40Hfu9",
+  "tags": []
+}
