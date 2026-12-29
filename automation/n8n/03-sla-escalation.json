@@ -1,0 +1,160 @@
+{
+  "name": "[SD] 03 SLA escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "63f9167d-ee34-4b2d-a454-7ef519f10279",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://supportdesk-y40v.onrender.com/tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          },
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "limit",
+                    "value": "=5"
+                  },
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.meta.page >= $response.body.meta.totalPages }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1f3c9fa6-a449-4a0d-aad8-46119c6061e0",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "WIDlXypjlZn9ecIG",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ae01b1ca-280e-4cad-92cf-dac09c355a6f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "const policyHours = { P1: 4, P2: 24, P3: 72, P4: 120 };\nconst unresolved = ['OPEN', 'IN_PROGRESS', 'WAITING_ON_CUSTOMER'];\nconst now = new Date();\n\nreturn $input.all()\n  .map(item => item.json)\n  .filter(t => unresolved.includes(t.status) && t.assigneeId === null)\n  .map(t => {\n    const deadline = t.slaDueAt\n      ? new Date(t.slaDueAt)\n      : new Date(new Date(t.createdAt).getTime() + (policyHours[t.priority] ?? 72) * 3600000);\n    return { json: {\n      id: t.id, title: t.title, priority: t.priority, status: t.status,\n      assigneeId: t.assigneeId, createdAt: t.createdAt,\n      slaDueAt: t.slaDueAt, deadlineUsed: deadline.toISOString(),\n      deadlineSource: t.slaDueAt ? 'slaDueAt' : 'test-only-policy',\n      overdueByHours: Math.round((now - deadline) / 360000) / 10,\n      isOverdue: deadline < now\n    }};\n  })\n  .filter(item => item.json.isOverdue);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "368bcbf0-c196-4757-9b57-d2495fb2aa25",
+      "name": "Detect SLA breach"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Detect SLA breach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "b70adb7f-b4cc-4ec1-af37-0d5f19e2587f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e1432f199d6c9dbf7b322add4aa9a67d07d2cd57ebedf2cf158f07381ea42cbd"
+  },
+  "nodeGroups": [],
+  "id": "2WtsVZRGl6duwPDr",
+  "tags": []
+}

@@ -43,3 +43,28 @@ Runs once daily via the Schedule Trigger. Manual execution is also supported for
 - Only 2 API pages are fetched; more pages need extra HTTP nodes or a loop.
 - Dedupe depends on the runId column in the sheet; do not edit it manually.
 - n8n on localhost needs manually created OAuth credentials.
+# 03 - SLA Escalation (n8n)
+
+Runs every 15 minutes (Asia/Kolkata). Fetches all tickets from the SupportDesk API with pagination and detects overdue, unassigned, unresolved tickets.
+
+## Workflow
+Schedule Trigger (15 min) -> HTTP Request (paginated) -> Split Out -> Code (Detect SLA breach)
+
+## SLA policy finding
+The Ticket model has an optional `slaDueAt` field, but no SLA policy is defined in the codebase, and all 10 tickets returned by the deployed API had `slaDueAt: null`.
+
+## Proposed test-only policy
+This is a proposed policy for testing only, not a production deadline:
+- P1: 4 hours, P2: 24 hours, P3: 72 hours, P4: 120 hours
+- If `slaDueAt` is set, it is used as the deadline.
+- If `slaDueAt` is null, deadline = `createdAt` + policy hours, and `deadlineSource` is marked `test-only-policy`.
+
+## Detection rules
+- Unresolved: status is OPEN, IN_PROGRESS, or WAITING_ON_CUSTOMER
+- Unassigned: `assigneeId` is null
+- Overdue: deadline is before the current time
+
+## Test results
+- Fetched 10 tickets from 2 API pages: Pass
+- Detected 3 overdue unassigned tickets (IDs 7, 8, 9): Pass
+- Assigned tickets were excluded: Pass
