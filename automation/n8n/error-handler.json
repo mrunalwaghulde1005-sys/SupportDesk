@@ -1,0 +1,72 @@
+{
+  "name": "Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "07dabc69-31be-48e6-bc5d-3d544fe7937f",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D0TCB6USE",
+          "mode": "list",
+          "cachedResultName": "all-sla-test"
+        },
+        "text": "==Workflow failed: {{ $json.workflow.name }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2c6064dd-15d6-4374-a500-f2197fe7ee06",
+      "name": "Send a message",
+      "webhookId": "9ceab4a9-0179-4aec-b12c-1f0ebe146a16",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "kjTMAJg3yeVhhUAJ",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5d0be633-2482-45ea-8e5f-152b25412893",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e1432f199d6c9dbf7b322add4aa9a67d07d2cd57ebedf2cf158f07381ea42cbd"
+  },
+  "nodeGroups": [],
+  "id": "n8WPC2ZRbhdTXSPT",
+  "tags": []
+}

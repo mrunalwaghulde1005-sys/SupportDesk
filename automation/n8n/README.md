@@ -1,4 +1,17 @@
-# 02 - Daily Digest (n8n)
+# 01 - Ticket Intake Webhook (n8n)
+
+Receives a ticket over a Webhook, validates it, and routes it by priority.
+
+## Workflow
+Webhook (POST) -> Edit Fields -> Ticket Validation (If) -> Urgent priority check (If) -> Urgent Alert / Standard Priority Check -> Standard Alert -> Respond to Webhook
+
+Invalid tickets return a separate invalid-ticket response. If the downstream HTTP Request fails, a downstream-failure response is returned instead.
+
+## Setup
+1. Import `01-ticket-notifications.json` into n8n (Workflows -> Import from File).
+2. Activate the workflow and use the production Webhook URL.
+3. Send a POST request with the ticket fields to test urgent, standard, and invalid cases.#  
+02 - Daily Digest (n8n)
 
 Fetches support tickets from the API, calculates KPIs, and appends one report row per day to Google Sheets.
 
@@ -68,3 +81,29 @@ This is a proposed policy for testing only, not a production deadline:
 - Fetched 10 tickets from 2 API pages: Pass
 - Detected 3 overdue unassigned tickets (IDs 7, 8, 9): Pass
 - Assigned tickets were excluded: Pass
+
+# Notify (n8n sub-workflow)
+
+Shared notification sub-workflow called by other workflows.
+
+## Workflow
+When Executed by Another Workflow -> If -> Slack (Send a message) / No Operation
+
+Sends a Slack message only when the condition is true; otherwise it does nothing.
+
+## Setup
+1. Import `notify.json` into n8n.
+2. Create your own Slack credential and select it on the Slack node. No secrets are stored in this repo; the exported JSON only contains the credential name/id.
+3. Select this workflow in the Execute Workflow node of the calling workflow.
+
+# Error Handler (n8n)
+
+Central error workflow. Sends a Slack message when another workflow fails.
+
+## Workflow
+Error Trigger -> Slack (Send a message)
+
+## Setup
+1. Import `error-handler.json` into n8n.
+2. Create your own Slack credential and select it on the Slack node.
+3. In each workflow's Settings, set Error Workflow to this workflow.
