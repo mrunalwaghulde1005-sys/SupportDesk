@@ -1,0 +1,526 @@
+{
+  "name": "supportDesk Ticket Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-notification",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        192
+      ],
+      "id": "b30113e8-89f3-48fb-94c6-5be8093a525e",
+      "name": "Webhook",
+      "webhookId": "c812dbc4-bc7e-405d-8c9d-3fdfdacfe4b2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "127fdaa9-7fea-41c5-b010-30c87e0312df",
+              "name": "ticketId",
+              "value": "={{ $json.body.ticketId }}",
+              "type": "string"
+            },
+            {
+              "id": "fc0c7ad9-28c1-49f9-b6da-268df66bf838",
+              "name": "title",
+              "value": "={{ $json.body.issue }}",
+              "type": "string"
+            },
+            {
+              "id": "600b82c1-dce0-4187-8c18-570d6decdf8f",
+              "name": "priority",
+              "value": "={{ $json.body.priority }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -48,
+        192
+      ],
+      "id": "1869018c-30cc-4a5a-b92b-3099c13e1e0a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "03f65eca-57e9-4903-93c7-573f5160946a",
+              "leftValue": "={{ $json.ticketId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "398cfe6f-a2dc-4bb3-a775-a61926d6b6ea",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ca7d44ce-b14d-44d3-8f1d-e00dc3c0b2d3",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        208,
+        192
+      ],
+      "id": "d0758117-766b-475e-8e74-17bb18bc531e",
+      "name": "Ticket Validation IF"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "564f91ba-45e9-4caa-8757-95c382be3c66",
+              "leftValue": "={{ $json.priority}}",
+              "rightValue": "P1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "954d4671-e1fd-4719-92f6-36320fdfc829",
+              "leftValue": "={{ $json.priority}}",
+              "rightValue": "P2",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        560,
+        32
+      ],
+      "id": "1051a646-a0d9-4590-b588-f4de61d99f9f",
+      "name": "Urgent priority check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d03924de-a95e-4fd9-bd88-823481682b56",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "P3",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "ffa1f51b-0723-436d-8dc6-ebc4debeb67d",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "P4",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        976,
+        336
+      ],
+      "id": "1fbae4ac-60a2-431e-8383-17cd4c9e09ce",
+      "name": "Standard Priority Check"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d243a0d4-88c7-438a-812e-78759cbe09f5",
+              "name": "name",
+              "value": "={{ $json.ticketId }}",
+              "type": "string"
+            },
+            {
+              "id": "d24ea5eb-e65d-45fc-865e-daeb2b7d3933",
+              "name": "message",
+              "value": "=High Priority Ticket - Immediate Attention Required",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        -192
+      ],
+      "id": "0c8d8a01-17aa-4863-95bd-a58e01838354",
+      "name": "Urgent Alert",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ce8282f-912f-4f05-8deb-91405f2c21f0",
+              "name": "alertType",
+              "value": "STANDARD",
+              "type": "string"
+            },
+            {
+              "id": "261f8fb9-6c1e-40e7-ae35-6799fa16dec9",
+              "name": "message",
+              "value": "Normal Priority Ticket- Standard Support Queue",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1616,
+        480
+      ],
+      "id": "2fd14e17-c3df-4eaa-98f1-9905f9964d89",
+      "name": "Standard Alert"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2016,
+        32
+      ],
+      "id": "916ff7d2-8b4d-4dc5-a419-8c67dc12d723",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0ac62763-50f7-4f66-a1ec-158ad91557f9",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "427883dc-4e9f-447a-b24f-b1ed4f5fe15f",
+              "name": "message",
+              "value": "Invalid ticket payload: Required fields are missing",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        560,
+        336
+      ],
+      "id": "63896985-d3de-47b3-8f28-692d7f26c3cf",
+      "name": "Invalid ticket response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1008,
+        608
+      ],
+      "id": "d8b5fbf9-1bb8-48f2-a9ef-96cad00da5aa",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dce255e7-4cea-4372-b1fd-233ca0b868c1",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "d6f9c366-9c77-4c93-9130-85c96067a2b0",
+              "name": "message",
+              "value": "Downstream notification failed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1360,
+        96
+      ],
+      "id": "34946b27-f3bc-400a-af0c-2cea643b37a1",
+      "name": "Downstream Failure response"
+    },
+    {
+      "parameters": {
+        "url": "https://httpbin.org/status/500",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        80
+      ],
+      "id": "0f5d6bc0-dc70-414d-a214-b03fc41c0238",
+      "name": "HTTP Request",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1584,
+        96
+      ],
+      "id": "c0513c0c-ac06-4eb8-95bc-9145239e31c0",
+      "name": "Respond to Webhook2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Ticket Validation IF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket Validation IF": {
+      "main": [
+        [
+          {
+            "node": "Urgent priority check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid ticket response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent priority check": {
+      "main": [
+        [
+          {
+            "node": "Urgent Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Priority Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standard Priority Check": {
+      "main": [
+        [
+          {
+            "node": "Standard Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Standard Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invalid ticket response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Downstream Failure response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Downstream Failure response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a68b1d35-751b-4d56-9b03-17b60179ebf8",
+  "meta": {
+    "instanceId": "e1432f199d6c9dbf7b322add4aa9a67d07d2cd57ebedf2cf158f07381ea42cbd"
+  },
+  "nodeGroups": [],
+  "id": "0rkOoS1W43E8TQ3o",
+  "tags": []
+}

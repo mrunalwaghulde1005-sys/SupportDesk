@@ -1,0 +1,509 @@
+{
+  "name": "[SD] 03 SLA escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "63f9167d-ee34-4b2d-a454-7ef519f10279",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://supportdesk-y40v.onrender.com/tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          },
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "limit",
+                    "value": "=5"
+                  },
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.meta.page >= $response.body.meta.totalPages }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        64,
+        -96
+      ],
+      "id": "1f3c9fa6-a449-4a0d-aad8-46119c6061e0",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "WIDlXypjlZn9ecIG",
+          "name": "Bearer Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "ae01b1ca-280e-4cad-92cf-dac09c355a6f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "const policyHours = { P1: 5/60, P2: 2/60, P3: 30/60, P4: 1 };\nconst unresolved = ['OPEN', 'IN_PROGRESS', 'WAITING_ON_CUSTOMER'];\nconst now = new Date();\n\nreturn $input.all()\n  .map(item => item.json)\n  .filter(t => unresolved.includes(t.status) && t.assigneeId === null)\n  .map(t => {\n    const deadline = t.slaDueAt\n      ? new Date(t.slaDueAt)\n      : new Date(new Date(t.createdAt).getTime() + (policyHours[t.priority] ?? 72) * 3600000);\n    return { json: {\n      id: t.id, title: t.title, priority: t.priority, status: t.status,\n      assigneeId: t.assigneeId, createdAt: t.createdAt,\n      slaDueAt: t.slaDueAt, deadlineUsed: deadline.toISOString(),\n      deadlineSource: t.slaDueAt ? 'slaDueAt' : 'test-only-policy',\n      overdueByHours: Math.round((now - deadline) / 360000) / 10,\n      isOverdue: deadline < now\n    }};\n  })\n  .filter(item => item.json.isOverdue);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -96
+      ],
+      "id": "368bcbf0-c196-4757-9b57-d2495fb2aa25",
+      "name": "Detect SLA breach"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.priority }}",
+                    "rightValue": "P1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a256e6bd-4aea-48b5-a4b1-21deaa2743d4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lead"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c3fd9598-0cf0-455c-87ad-5d1caf538d20",
+                    "leftValue": "=={{ $json.priority.trim().toUpperCase() }}",
+                    "rightValue": "P2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "team"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "a1dc06c1-c20d-4743-beca-e6a2809b58f9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO escalation_claims (ticket_id, event_key, priority, destination)\nVALUES (\n  $1,\n  'sla_breach:' || $3::text,\n  $2,\n  CASE WHEN $2 = 'P1' THEN 'lead' ELSE 'team' END\n)\nON CONFLICT (ticket_id, event_key)\nDO UPDATE SET ticket_id = EXCLUDED.ticket_id\nRETURNING *,\n  (xmax = 0) AS is_new_claim,\n  $4::text AS title,\n  $5::numeric AS overdue_by_hours,\n  $6::timestamptz AS deadline_used;",
+        "options": {
+          "queryReplacement": "=={{ [$('Detect SLA breach').item.json.id, $('Detect SLA breach').item.json.priority, $('Detect SLA breach').item.json.deadlineUsed, $('Detect SLA breach').item.json.title, $('Detect SLA breach').item.json.overdueByHours, $('Detect SLA breach').item.json.deadlineUsed] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1040,
+        -112
+      ],
+      "id": "3fa76eb7-3540-4e29-85e9-f7049b221dbf",
+      "name": "Claim escalation",
+      "credentials": {
+        "postgres": {
+          "id": "UAIp41wc8xCS30pp",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://supportdesk-y40v.onrender.com/tickets/{{ $('If').item.json.ticket_id }}/comments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"body\": \"Our AI Agent has reviewed your ticket. We will share an update shortly.\" } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        -96
+      ],
+      "id": "4582c4a4-f8b2-43c5-b398-d30e45904a4b",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "b5ZhGJ3xJlzcbcGl",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b05730a7-42f8-4eb3-a5db-92488312ec40",
+              "leftValue": "={{ $json.notification_status.trim() }}",
+              "rightValue": "sent",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1232,
+        -96
+      ],
+      "id": "eaeb4f0a-2d11-4fe6-b9be-55c6b92fa27e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE escalation_claims\nSET notification_status = 'sent',\n    notified_at = NOW(),\n    notification_attempts = notification_attempts + 1\nWHERE ticket_id = $1 AND event_key = $2\nRETURNING ticket_id, destination, notification_status;",
+        "options": {
+          "queryReplacement": "={{ [$('If').item.json.ticket_id, $('If').item.json.event_key] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1856,
+        -96
+      ],
+      "id": "c598cb75-822f-4cea-ae6b-1e15ba98d0ef",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "postgres": {
+          "id": "UAIp41wc8xCS30pp",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bd7922c0-6d9f-4def-9009-ea6aec4a2ad0",
+              "leftValue": "=={{ String($json.error?.httpCode ?? $json.error?.statusCode ?? $json.statusCode ?? '') }}",
+              "rightValue": "^(400|401|403|404|422)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        48
+      ],
+      "id": "b71870b6-ba45-4cae-a001-36a36b1bd91e",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "KjPEiPTysFO3yCdx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/KjPEiPTysFO3yCdx",
+          "cachedResultName": "[SD] Notify"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "channel": "all-sla-test",
+            "message": "=SLA Breach: {{ $json.title }} ({{ $json.priority }}) Overdue by: {{ $json.overdue_by_hours }} hours"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1456,
+        -192
+      ],
+      "id": "252a8bbd-2f82-4214-a9dd-0c22ac8bd4cd",
+      "name": "Call '[SD] Notify'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Detect SLA breach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect SLA breach": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Claim escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claim escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claim escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim escalation": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Call '[SD] Notify'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call '[SD] Notify'": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "n8WPC2ZRbhdTXSPT"
+  },
+  "versionId": "86accc7e-e6fb-4a2e-8aa6-8da4b8ed48be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e1432f199d6c9dbf7b322add4aa9a67d07d2cd57ebedf2cf158f07381ea42cbd"
+  },
+  "nodeGroups": [],
+  "id": "2WtsVZRGl6duwPDr",
+  "tags": []
+}
