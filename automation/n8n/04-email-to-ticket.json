@@ -1,0 +1,622 @@
+{
+  "name": "04-create-ticket",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": " https://supportdesk-y40v.onrender.com/auth/login",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"email\": \"Ram@gmail.com\",\n  \"password\": \"ram@12345678\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1056,
+        -80
+      ],
+      "id": "15fd8db6-2338-49f2-9c32-2709736730b3",
+      "name": "Login node"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": " https://supportdesk-y40v.onrender.com/tickets",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "= Bearer {{ $json.data.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Edit Fields').first().json.subject }}"
+            },
+            {
+              "name": "description",
+              "value": "= {{ $('Edit Fields').first().json.snippet }}"
+            },
+            {
+              "name": "category",
+              "value": " needs-triage"
+            },
+            {
+              "name": "priority",
+              "value": "={{ $('Code in JavaScript').first().json.priority === 'High' ? 'P1' : $('Code in JavaScript').first().json.priority === 'Medium' ? 'P2' : 'P3' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1248,
+        -80
+      ],
+      "id": "ffacb951-b55d-4f92-9c04-5bad71d9e745",
+      "name": "Create ticket"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        -80
+      ],
+      "id": "c9571641-ad3c-4f3a-8499-e13e4607d47a",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XQkjYREqvGFipiEQ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0554642-d7e5-49ca-a700-26a247e6ef06",
+              "name": "subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "70210b02-6313-4e1e-81fe-818349b0bf38",
+              "name": "From",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "b6e3f0b9-0b1e-49f3-83d6-ec4fc4855a6a",
+              "name": "snippet",
+              "value": "={{ ($json.textPlain || $json.snippet || 'No description provided.').slice(0, 2000) }}",
+              "type": "string"
+            },
+            {
+              "id": "cc70013c-164b-4246-a3f8-898c0304434c",
+              "name": "sourceMessageId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "09c58973-9624-46f5-92e2-67124c0b8464",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify this email. Reply ONLY in JSON, no extra text:\n{\"category\": \"Job/Finance/Social/Promotion/Other\", \"priority\": \"High/Medium/Low\", \"summary\": \"one line\"}\n\nSubject: {{ $json.subject }}\nFrom: {{ $json.from }}\nSnippet: {{ $json.snippet }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "AIMessagePromptTemplate",
+              "message": "="
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        176,
+        -80
+      ],
+      "id": "d2af5c67-e4f3-4870-84aa-85f0536febdd",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        112
+      ],
+      "id": "81d7d6f3-7559-4518-be87-8db4f8d5ae03",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LkzC0rrMNiBW8GTc",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const mail = $('Edit Fields').first().json;\nlet ai = {};\ntry {\n  ai = JSON.parse($json.text.replace(/```json|```/g, '').trim());\n} catch (e) {\n  ai = {};\n}\nreturn [{ json: {\n  ...mail,\n  category: ai.category || 'General',\n  priority: ai.priority || 'Medium',\n  sentiment: ai.sentiment || 'Neutral',\n  summary: ai.summary || mail.subject || 'No summary'\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -80
+      ],
+      "id": "d25f4b19-ff7a-47ef-bb92-66fa63775358",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ffcPrnLdwgDrxya9",
+          "mode": "list",
+          "cachedResultName": "processed_tickets",
+          "cachedResultUrl": "/projects/gbeTKg23k2J0k0oa/datatables/ffcPrnLdwgDrxya9"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sourceMessageId",
+              "keyValue": "={{ $('Edit Fields').first().json.sourceMessageId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        -80
+      ],
+      "id": "1980469f-97bf-4148-963d-7a49f34e1400",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "ffcPrnLdwgDrxya9",
+          "mode": "list",
+          "cachedResultName": "processed_tickets",
+          "cachedResultUrl": "/projects/gbeTKg23k2J0k0oa/datatables/ffcPrnLdwgDrxya9"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sourceMessageId": "={{ $('Edit Fields').first().json.sourceMessageId }}",
+            "ticketNumber": "={{ $json.data.id }}",
+            "ackStatus": "pending",
+            "sender": "={{ $('Edit Fields').first().json.From }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sourceMessageId",
+              "displayName": "sourceMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ticketNumber",
+              "displayName": "ticketNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ackStatus",
+              "displayName": "ackStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        288
+      ],
+      "id": "7de80fd9-c11e-4f93-aee2-7dbc9c70b152",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.sender }}",
+        "subject": "=Re: {{ $('Edit Fields').first().json.subject }}",
+        "message": "=Hello, your ticket #{{ $json.ticketNumber }} has been created. Our team will get back to you soon.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1392,
+        288
+      ],
+      "id": "380cc938-1bec-4c63-98c1-0422274f7017",
+      "name": "Send a message",
+      "webhookId": "2f8842c1-a833-4a7e-9ee6-32acf62f7c14",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XQkjYREqvGFipiEQ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ffcPrnLdwgDrxya9",
+          "mode": "list",
+          "cachedResultName": "processed_tickets",
+          "cachedResultUrl": "/projects/gbeTKg23k2J0k0oa/datatables/ffcPrnLdwgDrxya9"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sourceMessageId",
+              "keyValue": "={{ $('Insert row').first().json.sourceMessageId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ackStatus": "sent"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sourceMessageId",
+              "displayName": "sourceMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ticketNumber",
+              "displayName": "ticketNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ackStatus",
+              "displayName": "ackStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        288
+      ],
+      "id": "742c898f-ea4d-4816-a4d8-855450cb0120",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f61ab9ac-4425-417d-bff0-108b21a660e1",
+              "leftValue": "={{ $json.From.toLowerCase() }}",
+              "rightValue": "no-reply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "13c5ee9f-9fa6-494c-aca1-3d23b42d176c",
+              "leftValue": "= {{ $json.From.toLowerCase() }}",
+              "rightValue": "donotreply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "e0fef94f-e913-4783-93c5-e4c3c4ca2cb6",
+              "leftValue": "= {{ $json.From.toLowerCase() }} ",
+              "rightValue": "noreply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "c7680168-aed0-471a-b0aa-203df43e81e0",
+              "leftValue": "={{ $json.From.toLowerCase() }}",
+              "rightValue": "mailer-daemon",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "811fd2e3-1804-4cd2-bb07-bafd7760a034",
+              "leftValue": "={{ $json.subject.toLowerCase() }}",
+              "rightValue": "auto-reply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "d23d0fd9-ad13-4ede-9b53-b70d905041c7",
+              "leftValue": "={{ $json.subject.toLowerCase() }}",
+              "rightValue": "automatic reply",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "7a5171d5-5919-4560-9f85-88178fdef5bb",
+              "leftValue": "={{ $json.subject.toLowerCase() }}",
+              "rightValue": "out of office",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -16,
+        -80
+      ],
+      "id": "819f9b85-a648-4e6b-bc7b-fcabd1dc0511",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Login node": {
+      "main": [
+        [
+          {
+            "node": "Create ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "Login node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create ticket": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09ce65b5-274f-4d35-820c-385a02e2967c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e1432f199d6c9dbf7b322add4aa9a67d07d2cd57ebedf2cf158f07381ea42cbd"
+  },
+  "nodeGroups": [],
+  "id": "aUoKEAD9MzWJgGqX",
+  "tags": []
+}
