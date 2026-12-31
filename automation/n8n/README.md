@@ -107,3 +107,64 @@ Error Trigger -> Slack (Send a message)
 1. Import `error-handler.json` into n8n.
 2. Create your own Slack credential and select it on the Slack node.
 3. In each workflow's Settings, set Error Workflow to this workflow.
+
+## 04 — Email to Ticket Automation
+
+Workflow file: `automation/n8n/04-email-to-ticket.json`
+
+### Trigger Setup
+- The workflow is triggered when a new eligible support email is received.
+- Each email is processed once and converted into a support ticket.
+- An acknowledgement email is sent to the sender after successful ticket creation.
+
+### Model Configuration
+- The AI model classifies the incoming email and returns structured JSON only.
+- The model is not allowed to change recipients, call external actions, or bypass validation.
+- Email content is treated as untrusted input to prevent prompt injection.
+
+### Structured Schema
+The AI response must contain:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| category | string | Ticket category |
+| priority | string | Ticket priority |
+| summary | string | Short summary of the issue |
+
+### Category Mapping
+
+| Category | Example Issues |
+| --- | --- |
+| Account | Password reset |
+| Hardware | Printer, laptop, monitor, keyboard |
+| Network | VPN, Wi-Fi |
+| Software | Software installation |
+| Email | Outlook syncing |
+| Access | Shared drive access |
+
+### Fallback Logic
+- If the AI response is malformed or invalid, default category and priority values are used.
+- The ticket is still created instead of failing the complete workflow.
+- This was verified with a malformed AI response, which successfully created Ticket 42 using fallback values.
+
+### Duplicate Prevention
+- Processed emails are checked before ticket creation.
+- Replaying the same message does not create a duplicate ticket.
+- This was verified in Execution 452; no new ticket was created.
+
+### API Failure Handling
+- If ticket creation fails, no success acknowledgement is sent.
+- This prevents false confirmation to the sender.
+
+### Test Results
+
+| Test | Result |
+| --- | --- |
+| Ten synthetic test emails | Pass |
+| Malformed AI response | Pass |
+| Concurrency test | Pass with retry |
+| Replay / duplicate check | Pass |
+| API failure simulation | Pass |
+| Prompt injection check | Pass |
+
+All ten synthetic emails created tickets and received acknowledgements. No credentials, tokens, API keys, or personal email addresses are included in the exported workflow or test log.
